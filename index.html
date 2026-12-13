@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Flight Lab</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <div id="pilot-tabs" class="pilot-tabs" role="tablist" aria-label="Player, experiments, and training">
+    <div id="pilot-tab-strip" class="pilot-tab-strip" role="presentation">
+      <button id="player-tab" type="button" role="tab" aria-selected="true" aria-controls="player-panel">Player</button>
+    </div>
+    <button id="train-tab" type="button" role="tab" aria-selected="false" aria-controls="training-form" tabindex="-1">Train</button>
+  </div>
+  <section class="game" aria-label="Game">
+    <div class="playfield">
+      <canvas id="flight" width="288" height="464" tabindex="0"
+        aria-label="Flight game. Press Space or tap to flap."></canvas>
+      <output id="progress" aria-label="Levels cleared">0</output>
+    </div>
+    <div id="batch-preview" class="batch-preview" role="region" aria-label="Batch game previews"
+      tabindex="0" hidden></div>
+  </section>
+  <aside class="players" aria-label="Information and controls">
+    <details class="experiment-overview player-card" data-engine="human">
+      <summary>Play as a human</summary>
+      <p>Choose a course seed and press Play. Press Space or tap the game to flap. Each seed recreates the same course. A run ends at a collision or after 1,000 gates.</p>
+    </details>
+    <details class="experiment-overview player-card" data-engine="hand_rule.py" hidden>
+      <summary>Hand-written baseline</summary>
+      <p>The bird flaps when it falls more than 20% of the gap’s half-height below the center. This fixed rule is our starting point for comparing trained controllers.</p>
+    </details>
+    <details class="experiment-overview player-card" data-engine="linear.py" hidden>
+      <summary>Linear controller neuroevolution</summary>
+      <p>We evolved a fixed linear flap controller by mutating its four weights and bias over 200 generations.</p>
+      <p>We started with a hand-written flap rule. We ranked 21 candidates by average gates cleared on 100 fixed training courses. Each of the top three produced seven mutated copies for the next generation. We tested selected winners on a separate set of 100 validation courses.</p>
+    </details>
+    <details class="experiment-overview player-card" data-engine="four_neurons.py" hidden>
+      <summary>Four-hidden-neuron controller neuroevolution</summary>
+      <p>We used neuroevolution to train a flap controller with the same four inputs and one hidden layer of four neurons. Its connections stayed fixed while mutations changed its 25 weights and biases.</p>
+      <p>We first compared it with the linear controller using the same courses and evaluation budget, then extended the four-neuron run to 200 generations. On the same 100 validation courses, Generation 68 candidate 12 finished 62, the new training leader at Generation 142 finished 63, and Generation 200 candidate 14 finished 67.</p>
+    </details>
+    <section id="player-panel" class="player-card" role="tabpanel" aria-labelledby="player-tab">
+      <div class="player-details">
+        <p id="run-status" role="status">Ready</p>
+        <dl>
+          <div><dt id="run-score-label">Run score</dt><dd id="run-score">0</dd></div>
+          <div><dt>High score</dt><dd id="high-score">0</dd></div>
+        </dl>
+        <div class="game-controls">
+          <label class="seed-field">
+            <span>Course seed</span>
+            <input id="seed" type="text" inputmode="numeric" maxlength="10" autocomplete="off"
+              spellcheck="false" required>
+          </label>
+          <button id="play" type="button">Play</button>
+        </div>
+        <button id="pause" hidden>Pause</button>
+      </div>
+    </section>
+    <div id="engine-workspace">
+      <form id="training-form" class="player-card player-details" role="tabpanel" aria-labelledby="train-tab" hidden>
+        <h2>Train a controller</h2>
+        <fieldset>
+          <legend>Inputs</legend>
+          <label><input type="checkbox" name="feature" value="positionY" checked> Bird height</label>
+          <label><input type="checkbox" name="feature" value="velocityY" checked> Vertical speed</label>
+          <label><input type="checkbox" name="feature" value="gateDistance" checked> Distance to the current gate</label>
+          <label><input type="checkbox" name="feature" value="gapOffset" checked> Offset from the current gap center</label>
+          <label><input type="checkbox" name="feature" value="nextGapDelta"> Height difference to the following gap</label>
+        </fieldset>
+        <div class="training-settings">
+          <label>Hidden layers
+            <select name="depth" aria-label="Hidden layers"><option value="0">0 (linear)</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>
+          </label>
+          <label>Generations
+            <input name="generations" type="number" min="1" max="200" value="10" required>
+          </label>
+          <div id="training-layers"></div>
+          <label>Mutation seed
+            <input name="seed" type="number" min="0" max="4294967295" value="42" required>
+          </label>
+        </div>
+        <p class="training-note">21 candidates per generation, each scored on 100 training courses. Testing uses 100 separate validation courses.</p>
+        <div class="training-actions">
+          <button type="submit">Train model</button>
+          <button class="cancel-training" type="button" hidden>Cancel</button>
+          <button class="retry-training-save" type="button" hidden>Retry save</button>
+        </div>
+        <progress class="training-progress" aria-label="Training progress" hidden></progress>
+        <p class="training-status player-status" role="status"></p>
+      </form>
+      <div id="engines" class="engine-list"></div>
+    </div>
+    <p id="engine-list-status" class="player-status" role="status" hidden></p>
+  </aside>
+</main>
+<template id="preview-controls">
+  <div class="select-control">
+    <select class="preview-speed" aria-label="Preview speed">
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="5">5×</option>
+      <option value="20">20×</option>
+      <option value="50">50×</option>
+      <option value="100">100×</option>
+    </select>
+  </div>
+  <button class="preview-pause" type="button" disabled>Pause</button>
+</template>
+<template id="engine-card">
+  <section class="player-card" role="tabpanel" hidden>
+    <div class="player-details">
+      <div class="engine-tabs" role="tablist" aria-label="Experiment mode" hidden>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1">Train</button>
+        <button type="button" role="tab" aria-selected="true">Test</button>
+      </div>
+      <div class="engine-testing">
+        <div class="engine-selection" hidden>
+          <div class="select-control">
+            <select class="engine-generation" aria-label="Generation"></select>
+            <span class="selection-preview" aria-hidden="true"></span>
+          </div>
+          <div class="select-control">
+            <select class="engine-candidate" aria-label="Candidate"></select>
+            <span class="selection-preview" aria-hidden="true"></span>
+          </div>
+        </div>
+        <form class="test-settings">
+          <div class="training-settings">
+            <label>Number of runs
+              <input name="runs" type="number" min="1" max="100" value="1" required>
+            </label>
+          </div>
+          <div class="engine-actions">
+            <button class="engine-test-button test-engine" type="submit">Run tests</button>
+          </div>
+        </form>
+        <div class="single-test">
+          <p class="player-status single-test-status" role="status">Ready</p>
+          <dl>
+            <div><dt>Run score</dt><dd class="single-run-score">—</dd></div>
+            <div><dt>High score</dt><dd class="single-high-score">—</dd></div>
+          </dl>
+        </div>
+        <div class="batch-experiment" hidden>
+          <p class="player-status statistics-scope">Gates cleared</p>
+          <dl>
+            <div><dt>Highest run</dt><dd data-stat="highest">—</dd></div>
+            <div><dt>Lowest run</dt><dd data-stat="lowest">—</dd></div>
+            <div><dt>Average</dt><dd data-stat="average">—</dd></div>
+            <div><dt>Median</dt><dd data-stat="median">—</dd></div>
+            <div><dt>Standard deviation</dt><dd data-stat="deviation">—</dd></div>
+            <div><dt>Courses completed</dt><dd data-stat="completions">—</dd></div>
+          </dl>
+          <p class="player-status experiment-status" role="status">Loading experiment…</p>
+          <details class="experiment-results" hidden>
+            <summary>Run details <span class="experiment-count"></span></summary>
+            <dl class="experiment-metadata" aria-label="Experiment metadata">
+              <div><dt>Seed suite</dt><dd data-metadata="suite"></dd></div>
+              <div><dt>Model file</dt><dd data-metadata="model"></dd></div>
+              <div class="generation-metadata" hidden><dt>Generation / candidate</dt><dd data-metadata="generation"></dd></div>
+              <div><dt>Model version (SHA-256)</dt><dd data-metadata="model-version"></dd></div>
+              <div><dt>Simulator version (SHA-256)</dt><dd data-metadata="simulator-version"></dd></div>
+              <div><dt>Course endpoint</dt><dd data-metadata="target"></dd></div>
+            </dl>
+            <div class="experiment-table-scroll" tabindex="0" aria-label="Experiment results table">
+              <table aria-label="Batch run details">
+                <thead>
+                  <tr><th scope="col">Run</th><th scope="col">Seed</th><th scope="col">Gates</th>
+                    <th scope="col">Ticks</th><th scope="col">Seconds</th><th scope="col">Outcome</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+      <form class="continue-training" hidden>
+        <h2>Continue training</h2>
+        <p class="training-note trained-result" hidden></p>
+        <p class="training-note continuation-source"></p>
+        <p class="training-note">Keeps the same architecture and training courses. Saves the result as a new experiment.</p>
+        <div class="training-settings">
+          <label>Additional generations
+            <input name="generations" type="number" min="1" max="200" value="10" required>
+          </label>
+        </div>
+        <div class="training-actions">
+          <button type="submit">Continue training</button>
+          <button class="cancel-training" type="button" hidden>Cancel</button>
+          <button class="retry-training-save" type="button" hidden>Retry save</button>
+        </div>
+        <progress class="training-progress" aria-label="Training progress" hidden></progress>
+        <p class="training-status player-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</template>
+<script type="module" src="view.mjs"></script>
+</html>

@@ -1,0 +1,714 @@
+{
+  "model": "four_neurons.py",
+  "generation": 68,
+  "candidate": 12,
+  "target": 1000,
+  "tickRate": 60,
+  "plannedRuns": 100,
+  "seedSuite": "Validation v1",
+  "status": "complete",
+  "simulatorSha256": "cf0b1d147fc0a4d89a0fef880badff8306d0c62bdd516cd6fcc509dea7a02d77",
+  "modelSha256": "1069938e48bc2233ee105c5c9eff1d81e209627d343c98923d6810d9e62136a6",
+  "runs": [
+    {
+      "seed": 10001,
+      "gatesCleared": 57,
+      "ticksSurvived": 4700,
+      "secondsSurvived": 78.33333333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10018,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10035,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10052,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10069,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10086,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10103,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10120,
+      "gatesCleared": 509,
+      "ticksSurvived": 40182,
+      "secondsSurvived": 669.7,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10137,
+      "gatesCleared": 401,
+      "ticksSurvived": 31704,
+      "secondsSurvived": 528.4,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10154,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10171,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10188,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10205,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10222,
+      "gatesCleared": 449,
+      "ticksSurvived": 35472,
+      "secondsSurvived": 591.2,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10239,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10256,
+      "gatesCleared": 892,
+      "ticksSurvived": 70247,
+      "secondsSurvived": 1170.7833333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10273,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10290,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10307,
+      "gatesCleared": 261,
+      "ticksSurvived": 20714,
+      "secondsSurvived": 345.23333333333335,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10324,
+      "gatesCleared": 399,
+      "ticksSurvived": 31580,
+      "secondsSurvived": 526.3333333333334,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10341,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10358,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10375,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10392,
+      "gatesCleared": 461,
+      "ticksSurvived": 36414,
+      "secondsSurvived": 606.9,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10409,
+      "gatesCleared": 474,
+      "ticksSurvived": 37434,
+      "secondsSurvived": 623.9,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10426,
+      "gatesCleared": 257,
+      "ticksSurvived": 20400,
+      "secondsSurvived": 340.0,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10443,
+      "gatesCleared": 288,
+      "ticksSurvived": 22869,
+      "secondsSurvived": 381.15,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10460,
+      "gatesCleared": 1,
+      "ticksSurvived": 304,
+      "secondsSurvived": 5.066666666666666,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10477,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10494,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10511,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10528,
+      "gatesCleared": 383,
+      "ticksSurvived": 30291,
+      "secondsSurvived": 504.85,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10545,
+      "gatesCleared": 755,
+      "ticksSurvived": 59493,
+      "secondsSurvived": 991.55,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10562,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10579,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10596,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10613,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10630,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10647,
+      "gatesCleared": 208,
+      "ticksSurvived": 16553,
+      "secondsSurvived": 275.8833333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10664,
+      "gatesCleared": 145,
+      "ticksSurvived": 11608,
+      "secondsSurvived": 193.46666666666667,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10681,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10698,
+      "gatesCleared": 73,
+      "ticksSurvived": 5956,
+      "secondsSurvived": 99.26666666666667,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10715,
+      "gatesCleared": 674,
+      "ticksSurvived": 53134,
+      "secondsSurvived": 885.5666666666667,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10732,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10749,
+      "gatesCleared": 387,
+      "ticksSurvived": 30605,
+      "secondsSurvived": 510.0833333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10766,
+      "gatesCleared": 257,
+      "ticksSurvived": 20400,
+      "secondsSurvived": 340.0,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10783,
+      "gatesCleared": 754,
+      "ticksSurvived": 59414,
+      "secondsSurvived": 990.2333333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10800,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10817,
+      "gatesCleared": 500,
+      "ticksSurvived": 39475,
+      "secondsSurvived": 657.9166666666666,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10834,
+      "gatesCleared": 146,
+      "ticksSurvived": 11686,
+      "secondsSurvived": 194.76666666666668,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10851,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10868,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10885,
+      "gatesCleared": 448,
+      "ticksSurvived": 35393,
+      "secondsSurvived": 589.8833333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10902,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10919,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10936,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10953,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10970,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10987,
+      "gatesCleared": 929,
+      "ticksSurvived": 73152,
+      "secondsSurvived": 1219.2,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11004,
+      "gatesCleared": 361,
+      "ticksSurvived": 28564,
+      "secondsSurvived": 476.06666666666666,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11021,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11038,
+      "gatesCleared": 229,
+      "ticksSurvived": 18202,
+      "secondsSurvived": 303.3666666666667,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11055,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11072,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11089,
+      "gatesCleared": 386,
+      "ticksSurvived": 30526,
+      "secondsSurvived": 508.76666666666665,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11106,
+      "gatesCleared": 238,
+      "ticksSurvived": 18908,
+      "secondsSurvived": 315.1333333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11123,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11140,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11157,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11174,
+      "gatesCleared": 546,
+      "ticksSurvived": 43086,
+      "secondsSurvived": 718.1,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11191,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11208,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11225,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11242,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11259,
+      "gatesCleared": 443,
+      "ticksSurvived": 35001,
+      "secondsSurvived": 583.35,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11276,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11293,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11310,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11327,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11344,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11361,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11378,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11395,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11412,
+      "gatesCleared": 154,
+      "ticksSurvived": 12350,
+      "secondsSurvived": 205.83333333333334,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11429,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11446,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11463,
+      "gatesCleared": 531,
+      "ticksSurvived": 41909,
+      "secondsSurvived": 698.4833333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11480,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11497,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11514,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11531,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11548,
+      "gatesCleared": 429,
+      "ticksSurvived": 33902,
+      "secondsSurvived": 565.0333333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11565,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11582,
+      "gatesCleared": 466,
+      "ticksSurvived": 36806,
+      "secondsSurvived": 613.4333333333333,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11599,
+      "gatesCleared": 201,
+      "ticksSurvived": 16004,
+      "secondsSurvived": 266.73333333333335,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11616,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11633,
+      "gatesCleared": 638,
+      "ticksSurvived": 50308,
+      "secondsSurvived": 838.4666666666667,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11650,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11667,
+      "gatesCleared": 300,
+      "ticksSurvived": 23775,
+      "secondsSurvived": 396.25,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11684,
+      "gatesCleared": 1000,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "outcome": "target_reached"
+    }
+  ]
+}

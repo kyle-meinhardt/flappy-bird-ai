@@ -1,0 +1,715 @@
+{
+  "model": "linear.py",
+  "generation": 2,
+  "candidate": 3,
+  "target": 1000,
+  "tickRate": 60,
+  "plannedRuns": 100,
+  "seedSuite": "Validation v1",
+  "simulatorSha256": "cf0b1d147fc0a4d89a0fef880badff8306d0c62bdd516cd6fcc509dea7a02d77",
+  "status": "complete",
+  "runs": [
+    {
+      "seed": 10001,
+      "ticksSurvived": 4543,
+      "secondsSurvived": 75.71666666666667,
+      "gatesCleared": 55,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10018,
+      "ticksSurvived": 20635,
+      "secondsSurvived": 343.9166666666667,
+      "gatesCleared": 260,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10035,
+      "ticksSurvived": 775,
+      "secondsSurvived": 12.916666666666666,
+      "gatesCleared": 7,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10052,
+      "ticksSurvived": 9017,
+      "secondsSurvived": 150.28333333333333,
+      "gatesCleared": 112,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10069,
+      "ticksSurvived": 1717,
+      "secondsSurvived": 28.616666666666667,
+      "gatesCleared": 19,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10086,
+      "ticksSurvived": 3287,
+      "secondsSurvived": 54.78333333333333,
+      "gatesCleared": 39,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10103,
+      "ticksSurvived": 1638,
+      "secondsSurvived": 27.3,
+      "gatesCleared": 18,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10120,
+      "ticksSurvived": 3993,
+      "secondsSurvived": 66.55,
+      "gatesCleared": 48,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10137,
+      "ticksSurvived": 13178,
+      "secondsSurvived": 219.63333333333333,
+      "gatesCleared": 165,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10154,
+      "ticksSurvived": 2031,
+      "secondsSurvived": 33.85,
+      "gatesCleared": 23,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10171,
+      "ticksSurvived": 8468,
+      "secondsSurvived": 141.13333333333333,
+      "gatesCleared": 105,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10188,
+      "ticksSurvived": 932,
+      "secondsSurvived": 15.533333333333333,
+      "gatesCleared": 9,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10205,
+      "ticksSurvived": 17652,
+      "secondsSurvived": 294.2,
+      "gatesCleared": 222,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10222,
+      "ticksSurvived": 14198,
+      "secondsSurvived": 236.63333333333333,
+      "gatesCleared": 178,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10239,
+      "ticksSurvived": 3758,
+      "secondsSurvived": 62.63333333333333,
+      "gatesCleared": 45,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10256,
+      "ticksSurvived": 9096,
+      "secondsSurvived": 151.6,
+      "gatesCleared": 113,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10273,
+      "ticksSurvived": 2580,
+      "secondsSurvived": 43,
+      "gatesCleared": 30,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10290,
+      "ticksSurvived": 5563,
+      "secondsSurvived": 92.71666666666667,
+      "gatesCleared": 68,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10307,
+      "ticksSurvived": 2345,
+      "secondsSurvived": 39.083333333333336,
+      "gatesCleared": 27,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10324,
+      "ticksSurvived": 1403,
+      "secondsSurvived": 23.383333333333333,
+      "gatesCleared": 15,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10341,
+      "ticksSurvived": 3601,
+      "secondsSurvived": 60.016666666666666,
+      "gatesCleared": 43,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10358,
+      "ticksSurvived": 44735,
+      "secondsSurvived": 745.5833333333334,
+      "gatesCleared": 567,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10375,
+      "ticksSurvived": 8154,
+      "secondsSurvived": 135.9,
+      "gatesCleared": 101,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10392,
+      "ticksSurvived": 382,
+      "secondsSurvived": 6.366666666666666,
+      "gatesCleared": 2,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10409,
+      "ticksSurvived": 9959,
+      "secondsSurvived": 165.98333333333332,
+      "gatesCleared": 124,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10426,
+      "ticksSurvived": 775,
+      "secondsSurvived": 12.916666666666666,
+      "gatesCleared": 7,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10443,
+      "ticksSurvived": 18751,
+      "secondsSurvived": 312.51666666666665,
+      "gatesCleared": 236,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10460,
+      "ticksSurvived": 853,
+      "secondsSurvived": 14.216666666666667,
+      "gatesCleared": 8,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10477,
+      "ticksSurvived": 3679,
+      "secondsSurvived": 61.31666666666667,
+      "gatesCleared": 44,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10494,
+      "ticksSurvived": 618,
+      "secondsSurvived": 10.3,
+      "gatesCleared": 5,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10511,
+      "ticksSurvived": 6191,
+      "secondsSurvived": 103.18333333333334,
+      "gatesCleared": 76,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10528,
+      "ticksSurvived": 3130,
+      "secondsSurvived": 52.166666666666664,
+      "gatesCleared": 37,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10545,
+      "ticksSurvived": 3601,
+      "secondsSurvived": 60.016666666666666,
+      "gatesCleared": 43,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10562,
+      "ticksSurvived": 9488,
+      "secondsSurvived": 158.13333333333333,
+      "gatesCleared": 118,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10579,
+      "ticksSurvived": 2659,
+      "secondsSurvived": 44.31666666666667,
+      "gatesCleared": 31,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10596,
+      "ticksSurvived": 1089,
+      "secondsSurvived": 18.15,
+      "gatesCleared": 11,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10613,
+      "ticksSurvived": 3993,
+      "secondsSurvived": 66.55,
+      "gatesCleared": 48,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10630,
+      "ticksSurvived": 618,
+      "secondsSurvived": 10.3,
+      "gatesCleared": 5,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10647,
+      "ticksSurvived": 6584,
+      "secondsSurvived": 109.73333333333333,
+      "gatesCleared": 81,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10664,
+      "ticksSurvived": 6505,
+      "secondsSurvived": 108.41666666666667,
+      "gatesCleared": 80,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10681,
+      "ticksSurvived": 7212,
+      "secondsSurvived": 120.2,
+      "gatesCleared": 89,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10698,
+      "ticksSurvived": 5956,
+      "secondsSurvived": 99.26666666666667,
+      "gatesCleared": 73,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10715,
+      "ticksSurvived": 539,
+      "secondsSurvived": 8.983333333333333,
+      "gatesCleared": 4,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10732,
+      "ticksSurvived": 3758,
+      "secondsSurvived": 62.63333333333333,
+      "gatesCleared": 45,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10749,
+      "ticksSurvived": 1403,
+      "secondsSurvived": 23.383333333333333,
+      "gatesCleared": 15,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10766,
+      "ticksSurvived": 4072,
+      "secondsSurvived": 67.86666666666666,
+      "gatesCleared": 49,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10783,
+      "ticksSurvived": 1481,
+      "secondsSurvived": 24.683333333333334,
+      "gatesCleared": 16,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10800,
+      "ticksSurvived": 6584,
+      "secondsSurvived": 109.73333333333333,
+      "gatesCleared": 81,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10817,
+      "ticksSurvived": 6584,
+      "secondsSurvived": 109.73333333333333,
+      "gatesCleared": 81,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10834,
+      "ticksSurvived": 382,
+      "secondsSurvived": 6.366666666666666,
+      "gatesCleared": 2,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10851,
+      "ticksSurvived": 16239,
+      "secondsSurvived": 270.65,
+      "gatesCleared": 204,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10868,
+      "ticksSurvived": 5563,
+      "secondsSurvived": 92.71666666666667,
+      "gatesCleared": 68,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10885,
+      "ticksSurvived": 4386,
+      "secondsSurvived": 73.1,
+      "gatesCleared": 53,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10902,
+      "ticksSurvived": 6348,
+      "secondsSurvived": 105.8,
+      "gatesCleared": 78,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10919,
+      "ticksSurvived": 6584,
+      "secondsSurvived": 109.73333333333333,
+      "gatesCleared": 81,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10936,
+      "ticksSurvived": 1560,
+      "secondsSurvived": 26,
+      "gatesCleared": 17,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10953,
+      "ticksSurvived": 853,
+      "secondsSurvived": 14.216666666666667,
+      "gatesCleared": 8,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10970,
+      "ticksSurvived": 4464,
+      "secondsSurvived": 74.4,
+      "gatesCleared": 54,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 10987,
+      "ticksSurvived": 20243,
+      "secondsSurvived": 337.3833333333333,
+      "gatesCleared": 255,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11004,
+      "ticksSurvived": 10587,
+      "secondsSurvived": 176.45,
+      "gatesCleared": 132,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11021,
+      "ticksSurvived": 6348,
+      "secondsSurvived": 105.8,
+      "gatesCleared": 78,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11038,
+      "ticksSurvived": 4543,
+      "secondsSurvived": 75.71666666666667,
+      "gatesCleared": 55,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11055,
+      "ticksSurvived": 20557,
+      "secondsSurvived": 342.6166666666667,
+      "gatesCleared": 259,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11072,
+      "ticksSurvived": 2423,
+      "secondsSurvived": 40.38333333333333,
+      "gatesCleared": 28,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11089,
+      "ticksSurvived": 5406,
+      "secondsSurvived": 90.1,
+      "gatesCleared": 66,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11106,
+      "ticksSurvived": 10823,
+      "secondsSurvived": 180.38333333333333,
+      "gatesCleared": 135,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11123,
+      "ticksSurvived": 2031,
+      "secondsSurvived": 33.85,
+      "gatesCleared": 23,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11140,
+      "ticksSurvived": 1089,
+      "secondsSurvived": 18.15,
+      "gatesCleared": 11,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11157,
+      "ticksSurvived": 5720,
+      "secondsSurvived": 95.33333333333333,
+      "gatesCleared": 70,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11174,
+      "ticksSurvived": 1010,
+      "secondsSurvived": 16.833333333333332,
+      "gatesCleared": 10,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11191,
+      "ticksSurvived": 2423,
+      "secondsSurvived": 40.38333333333333,
+      "gatesCleared": 28,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11208,
+      "ticksSurvived": 4700,
+      "secondsSurvived": 78.33333333333333,
+      "gatesCleared": 57,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11225,
+      "ticksSurvived": 1795,
+      "secondsSurvived": 29.916666666666668,
+      "gatesCleared": 20,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11242,
+      "ticksSurvived": 382,
+      "secondsSurvived": 6.366666666666666,
+      "gatesCleared": 2,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11259,
+      "ticksSurvived": 1952,
+      "secondsSurvived": 32.53333333333333,
+      "gatesCleared": 22,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11276,
+      "ticksSurvived": 1403,
+      "secondsSurvived": 23.383333333333333,
+      "gatesCleared": 15,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11293,
+      "ticksSurvived": 7055,
+      "secondsSurvived": 117.58333333333333,
+      "gatesCleared": 87,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11310,
+      "ticksSurvived": 4857,
+      "secondsSurvived": 80.95,
+      "gatesCleared": 59,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11327,
+      "ticksSurvived": 2737,
+      "secondsSurvived": 45.61666666666667,
+      "gatesCleared": 32,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11344,
+      "ticksSurvived": 1874,
+      "secondsSurvived": 31.233333333333334,
+      "gatesCleared": 21,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11361,
+      "ticksSurvived": 1089,
+      "secondsSurvived": 18.15,
+      "gatesCleared": 11,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11378,
+      "ticksSurvived": 2266,
+      "secondsSurvived": 37.766666666666666,
+      "gatesCleared": 26,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11395,
+      "ticksSurvived": 12550,
+      "secondsSurvived": 209.16666666666666,
+      "gatesCleared": 157,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11412,
+      "ticksSurvived": 1638,
+      "secondsSurvived": 27.3,
+      "gatesCleared": 18,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11429,
+      "ticksSurvived": 12079,
+      "secondsSurvived": 201.31666666666666,
+      "gatesCleared": 151,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11446,
+      "ticksSurvived": 10744,
+      "secondsSurvived": 179.06666666666666,
+      "gatesCleared": 134,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11463,
+      "ticksSurvived": 618,
+      "secondsSurvived": 10.3,
+      "gatesCleared": 5,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11480,
+      "ticksSurvived": 7840,
+      "secondsSurvived": 130.66666666666666,
+      "gatesCleared": 97,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11497,
+      "ticksSurvived": 696,
+      "secondsSurvived": 11.6,
+      "gatesCleared": 6,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11514,
+      "ticksSurvived": 1246,
+      "secondsSurvived": 20.766666666666666,
+      "gatesCleared": 13,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11531,
+      "ticksSurvived": 382,
+      "secondsSurvived": 6.366666666666666,
+      "gatesCleared": 2,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11548,
+      "ticksSurvived": 13492,
+      "secondsSurvived": 224.86666666666667,
+      "gatesCleared": 169,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11565,
+      "ticksSurvived": 12471,
+      "secondsSurvived": 207.85,
+      "gatesCleared": 156,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11582,
+      "ticksSurvived": 5249,
+      "secondsSurvived": 87.48333333333333,
+      "gatesCleared": 64,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11599,
+      "ticksSurvived": 3444,
+      "secondsSurvived": 57.4,
+      "gatesCleared": 41,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11616,
+      "ticksSurvived": 3444,
+      "secondsSurvived": 57.4,
+      "gatesCleared": 41,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11633,
+      "ticksSurvived": 14826,
+      "secondsSurvived": 247.1,
+      "gatesCleared": 186,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11650,
+      "ticksSurvived": 304,
+      "secondsSurvived": 5.066666666666666,
+      "gatesCleared": 1,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11667,
+      "ticksSurvived": 15690,
+      "secondsSurvived": 261.5,
+      "gatesCleared": 197,
+      "outcome": "gate_collision"
+    },
+    {
+      "seed": 11684,
+      "ticksSurvived": 2109,
+      "secondsSurvived": 35.15,
+      "gatesCleared": 24,
+      "outcome": "gate_collision"
+    }
+  ],
+  "startedAt": "2026-12-07T21:40:41.566Z",
+  "modelSha256": "ceb90e115326b0a9298ad0af9d508cd40ad65a2fdeadca5392cfb7cf4d9f0eb2"
+}

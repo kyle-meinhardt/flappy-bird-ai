@@ -1,0 +1,169 @@
+"""Discover engine files and exchange observations and actions with the simulator."""
+
+import ast
+import contextlib
+import json
+from itertools import takewhile
+from pathlib import Path
+import runpy
+import sys
+
+
+MODELS = Path(__file__).resolve().parent / "models"
+HISTORY_MARKER = b"# Saved candidate populations"
+
+
+def catalog_source(path):
+    with path.open("rb") as stream:
+        if not path.name.startswith("trained_"):
+            return stream.read()
+        return b"".join(takewhile(lambda line: line.rstrip() != HISTORY_MARKER, stream))
+
+
+
+def list_engines():
+    engines = []
+    for path in sorted(MODELS.glob("*.py")):
+        if not path.is_file() or path.is_symlink():
+            continue
+        engine = {"id": path.name, "name": path.stem}
+        try:
+            source = ast.parse(catalog_source(path), filename=path.name)
+            for statement in source.body:
+                if isinstance(statement, ast.Assign):
+                    targets = statement.targets
+                elif isinstance(statement, ast.AnnAssign):
+                    targets = [statement.target]
+                else:
+                    continue
+                if any(isinstance(target, ast.Name) and target.id == "MODEL_NAME"
+                       for target in targets):
+                    value = statement.value
+                    if (isinstance(value, ast.Constant) and isinstance(value.value, str)
+                            and value.value.strip()):
+                        engine["name"] = value.value.strip()
+                value = statement.value
+                if isinstance(value, ast.Constant) and type(value.value) is int:
+                    for name, field in (("DEFAULT_GENERATION", "defaultGeneration"),
+                                        ("WINNING_GENERATION", "winningGeneration"),
+                                        ("GENERATIONS_TRAINED", "trainedThrough"),
+                                        ("FIRST_SAVED_GENERATION", "firstSavedGeneration")):
+                        if any(isinstance(target, ast.Name) and target.id == name for target in targets):
+                            engine[field] = value.value
+                if isinstance(value, ast.Constant):
+                    for name, field in (("TRAINING_AVERAGE", "trainingAverage"),
+                                        ("SOURCE_ENGINE", "sourceEngine")):
+                        if any(isinstance(target, ast.Name) and target.id == name for target in targets):
+                            engine[field] = value.value
+                if any(isinstance(target, ast.Name) and target.id == "GENERATION_CANDIDATES"
+                       for target in targets):
+                    generations = ast.literal_eval(statement.value)
+                    engine["generations"] = [
+                        {"generation": generation, "candidate": winner,
+                         "candidates": list(range(first, last + 1))}
+                        for generation, (winner, first, last) in sorted(generations.items())
+                    ]
+            if path.name.startswith("trained_") and "firstSavedGeneration" not in engine and not any(
+                isinstance(statement, ast.Assign) and any(
+                    isinstance(target, ast.Name) and target.id == "FINAL_POPULATION"
+                    for target in statement.targets
+                )
+                for statement in source.body
+            ):
+                engine["checkpointOnly"] = True
+                if "defaultGeneration" in engine:
+                    engine["trainedThrough"] = engine["defaultGeneration"]
+        except (OSError, ValueError, SyntaxError) as error:
+            engine["error"] = str(error)
+        engines.append(engine)
+    by_id = {engine["id"]: engine for engine in engines}
+
+    def inherited_generations(engine, seen):
+        own = engine.get("generations", [])
+        parent = by_id.get(engine.get("sourceEngine"))
+        first = engine.get("firstSavedGeneration")
+        if parent is None or first is None or parent["id"] in seen:
+            return own
+        inherited = inherited_generations(parent, seen | {parent["id"]})
+        return [row for row in inherited if row["generation"] < first] + own
+
+    catalogs = {engine["id"]: inherited_generations(engine, {engine["id"]})
+                for engine in engines if "firstSavedGeneration" in engine}
+    for engine_id, generations in catalogs.items():
+        by_id[engine_id]["generations"] = generations
+    print(json.dumps(engines))
+
+
+def engine_path(filename):
+    path = MODELS / filename
+    if filename != path.name or path.suffix != ".py" or path.is_symlink():
+        raise ValueError("Invalid engine file.")
+    return path
+
+
+def training_state(filename):
+    with contextlib.redirect_stdout(sys.stderr):
+        model = runpy.run_path(str(engine_path(filename)))
+    inputs = ["positionY", "velocityY", "gateDistance", "gapOffset"]
+    if filename == "linear.py":
+        generation = max(model["GENERATION_CANDIDATES"])
+        config = {"inputs": inputs, "layers": [], "seed": 42}
+        population = model["population_for_generation"](generation)
+    elif filename == "four_neurons.py":
+        generation = max(model["GENERATION_CANDIDATES"])
+        config = {"inputs": inputs, "layers": [4], "seed": 2718}
+        saved = model["saved_population"]()
+        _, first, last = model["GENERATION_CANDIDATES"][generation]
+        population = []
+        for candidate in range(first, last + 1):
+            weights = saved[generation, candidate]
+            hidden = [weights[offset:offset + 6] for offset in range(1, len(weights), 6)]
+            population.append([
+                *(weight for neuron in hidden for weight in neuron[:-1]),
+                weights[0], *(neuron[-1] for neuron in hidden),
+            ])
+    else:
+        config = {"inputs": model["INPUTS"], "layers": model["LAYERS"], "seed": model["MUTATION_SEED"]}
+        if "FIRST_SAVED_GENERATION" in model:
+            generation = model["GENERATIONS_TRAINED"]
+            population = model["population_for_generation"](generation)
+        else:
+            population = model.get("FINAL_POPULATION")
+            generation = model["GENERATIONS_TRAINED"] if population else model["DEFAULT_GENERATION"]
+        if not population:
+            population = [[weight for layer in model["WEIGHTS"] for neuron in layer for weight in neuron]]
+    print(json.dumps({
+        "config": config, "startGeneration": generation, "population": population,
+        "rngState": model.get("MUTATION_STATE"),
+    }))
+
+
+def run_engine(filename, generation=None, candidate=None):
+    path = engine_path(filename)
+    output = sys.stdout
+    with contextlib.redirect_stdout(sys.stderr):
+        model = runpy.run_path(str(path))
+        choose_action = (model["policy_for_generation"](int(generation), int(candidate) if candidate is not None else None)
+                         if generation is not None else model.get("choose_action"))
+        if not callable(choose_action):
+            raise TypeError("Define choose_action(observation) in the engine file.")
+        print("ready", file=output, flush=True)
+        for line in sys.stdin:
+            action = choose_action(json.loads(line))
+            if type(action) is not bool:
+                raise TypeError("choose_action must return True to flap or False to coast.")
+            print("1" if action else "0", file=output, flush=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        list_engines()
+    else:
+        try:
+            if len(sys.argv) == 3 and sys.argv[1] == "--training-state":
+                training_state(sys.argv[2])
+            else:
+                run_engine(*sys.argv[1:])
+        except Exception as error:
+            print(json.dumps({"error": f"{type(error).__name__}: {error}"}), flush=True)
+            sys.exit(1)
