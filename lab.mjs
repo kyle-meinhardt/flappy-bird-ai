@@ -356,8 +356,11 @@ function modelResults(card,requested){
   if(!records.length)select.disabled=true;
   select.onchange=()=>{if(select.value) location.hash="simulator/results/"+encodeURIComponent(select.value);};
   const info=card.panel.querySelector(".record-info");
-  card.archiveRecord=r;
-  if(publicArchive)card.refreshNetwork();
+  if (publicArchive) {
+    // A history-only record can leave the checkpoint selectors unchanged.
+    card.archiveRecord = r?.generation == null ? exact.find(x => x.weights || x.network) ?? r : r;
+    card.refreshNetwork();
+  }
   info.replaceChildren(picker);
   info.hidden=false;
   const description=card.panel.querySelector(".model-description");

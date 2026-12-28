@@ -3,8 +3,16 @@ import { engineTitles } from "./experiment-titles.mjs";
 const readOnly=document.documentElement.hasAttribute("data-public-archive");
 const baselineId = "hand_rule.py";
 const neuroEvolutionId = "linear.py";
-const engineTabOrder = new Map([baselineId, neuroEvolutionId, "four_neurons.py"]
-  .map((id, index) => [id, index]));
+// Keep the experiment chronology consistent across local and archived catalogs.
+const engineTabOrder = new Map([
+  baselineId,
+  neuroEvolutionId,
+  "four_neurons.py",
+  "trained_6ca71ef6-d1dc-4d6a-a620-0a23e0fc2e1e.py",
+  "trained_9a7e0fa5-e797-444e-9bf6-8d04d089345b.py",
+  "trained_cb9e4b74-b8ae-416f-9b12-c24cf9609457.py",
+  "four_bit.py",
+].map((id, index) => [id, index]));
 const experimentUrl = "./api/models/experiment";
 const panels = document.getElementById("engines");
 const pilotTabs = document.getElementById("pilot-tabs");
@@ -124,6 +132,52 @@ function connectTabs(panel, id, card) {
   tabList.hidden = false;
 }
 
+function showPython(container, source) {
+  const tokens = /#[^\n]*|"[^"\n]*"|'[^'\n]*'|\b(?:from|import|def|for|in|return|if|else|and|or|not|True|False|None)\b|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b/g;
+  container.replaceChildren();
+  let start = 0;
+  for (const match of source.matchAll(tokens)) {
+    const token = match[0];
+    const kind = token.startsWith("#") ? "comment" : /^["']/.test(token) ? "string" :
+      /^\d/.test(token) ? "number" : "keyword";
+    container.append(source.slice(start, match.index));
+    networkElement(container, "span", "code-" + kind, token);
+    start = match.index + token.length;
+  }
+  container.append(source.slice(start));
+}
+
+function connectCode(card) {
+  const dialog = card.panel.querySelector(".code-viewer");
+  const content = dialog.querySelector("code");
+  let revision = 0;
+  dialog.addEventListener("close", () => { revision++; });
+  card.panel.querySelector(".model-code").addEventListener("click", async () => {
+    const request = ++revision;
+    const {id, generation, candidate} = card;
+    dialog.querySelector(".network-shape").textContent = generation == null
+      ? "Python" : "Python · G" + generation + " C" + candidate;
+    content.textContent = "Loading code…";
+    dialog.showModal();
+    dialog.querySelector("pre").scrollTo(0, 0);
+    const query = new URLSearchParams({ id });
+    if (generation != null) {
+      query.set("generation", generation);
+      query.set("candidate", candidate);
+    }
+    const key = [id, generation ?? "default", candidate ?? "default"].join("-");
+    try {
+      const response = await fetch(readOnly ? "./archive/code/" + encodeURIComponent(key) + ".json"
+        : "./api/models/code?" + query);
+      if (!response.ok) throw Error();
+      const source = await response.json();
+      if (revision === request) showPython(content, source);
+    } catch {
+      if (revision === request) content.textContent = "Code unavailable for this selection.";
+    }
+  });
+}
+
 export let catalogReady;
 export function createEngineCards(onBatchStart, onSelect) {
   const cards = new Map();
@@ -203,6 +257,7 @@ export function createEngineCards(onBatchStart, onSelect) {
         : "This controller decides whether to flap at each step of the flight.";
       story.append(description);
     }
+    connectCode(card);
     const trigger = panel.querySelector(".model-network");
     const diagram = panel.querySelector(".network-viewer");
     const body = diagram.querySelector(".network-body");
@@ -211,12 +266,15 @@ export function createEngineCards(onBatchStart, onSelect) {
       const request = ++revision;
       if (!diagram.open) return;
       diagram.querySelector(".network-shape").textContent = "";
-      if (engine.id === "four_bit.py") {
-        body.textContent = "Gap offset (0–3) × +1 and gate distance (0–2) × −1 feed one output. Flap if the sum is positive. Bias is zero.";
-        return;
-      }
-      if (engine.id === baselineId) {
-        body.textContent = "Gap offset > 0.20 → flap. Otherwise coast. This fixed rule has no neural network.";
+      if (engine.id === baselineId || engine.id === "four_bit.py") {
+        // Show the equivalent threshold unit for each fixed rule.
+        drawNetwork(body, engine.id === baselineId ? {
+          inputs: ["gapOffset"],
+          layers: [[[-0.2, 1]]],
+        } : {
+          inputs: ["distanceCode", "offsetCode"],
+          layers: [[[0, -1, 1]]],
+        });
         return;
       }
       if (card.generation == null) {
@@ -303,11 +361,14 @@ export function createEngineCards(onBatchStart, onSelect) {
     tabStrip.insertBefore(tab, nextTab ?? null);
     panels.append(panel);
 
-    if (!readOnly && ((engineTabOrder.has(engine.id) && engine.id !== baselineId) || engine.id.startsWith("trained_"))) {
+    if (!readOnly && (engine.id === neuroEvolutionId || engine.id === "four_neurons.py" || engine.id.startsWith("trained_"))) {
       setupContinuation(panel.querySelector(".continue-training"), engine, id);
     }
     connectTabs(panel, id, card);
-    if(engine.id===baselineId)trigger.hidden=true;
+    if (engine.id === baselineId || engine.id === "four_bit.py") {
+      diagram.querySelector("h2").textContent = "Fixed rule";
+      diagram.setAttribute("aria-label", "Fixed rule as a threshold unit");
+    }
     return card;
   }
 
@@ -457,6 +518,8 @@ function connectExperiment(card, onBatchStart) {
 }
 
 const inputDefinitions = {
+  distanceCode: ["Distance", "count of thresholds reached (17, 25 px)", "Two bits encode horizontal distance to the gate’s leading edge. The code ranges from 0 to 2."],
+  offsetCode: ["Gap offset", "count of thresholds reached (10, 29, 37 px)", "Two bits encode how far the bird is below the gap center. The code ranges from 0 to 3."],
   positionY: ["Height", "(bird center − 200) / 200", "Vertical position relative to the middle of the flight area. Positive means below center."],
   velocityY: ["Velocity", "vertical speed / 8", "Negative means rising and positive means falling."],
   gateDistance: ["Distance", "(gate left − bird left) / 288", "Distance to the leading edge of the current gate in screen widths."],

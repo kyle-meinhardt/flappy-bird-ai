@@ -142,16 +142,67 @@ def training_state(filename):
     }))
 
 
+def controller_code(filename, generation, candidate):
+    """Show the decision code with the selected parameters, without population history."""
+    path = engine_path(filename)
+    source = catalog_source(path).decode("utf-8")
+    functions = {node.name: node for node in ast.parse(source).body
+                 if isinstance(node, ast.FunctionDef)}
+    if filename in ("hand_rule.py", "four_bit.py"):
+        return ast.get_source_segment(source, functions["choose_action"])
+    if generation == "default":
+        return source.rstrip()
+
+    with contextlib.redirect_stdout(sys.stderr):
+        model = runpy.run_path(str(path))
+        policy = model["policy_for_generation"](int(generation), int(candidate))
+    function = getattr(policy, "func", policy)
+    # Earlier generations of a continued experiment can use a different architecture.
+    parent = Path(function.__code__.co_filename).resolve()
+    if parent != path.resolve():
+        if parent.parent != MODELS:
+            raise ValueError("Invalid parent controller")
+        return controller_code(parent.name, generation, candidate)
+
+    options = getattr(policy, "keywords", {})
+    parts = []
+    if filename in ("linear.py", "four_neurons.py"):
+        key = "BASELINE_PARAMETERS" if filename == "linear.py" else "PARAMETERS"
+        if filename == "four_neurons.py":
+            parts.append("from math import tanh")
+        params = options["parameters"]
+        rows = [params[:1]] + [params[i:i + 3] for i in range(1, len(params), 3)]
+        parts.append(key + " = (\n" + "".join("    " + ", ".join(map(repr, row)) + ",\n" for row in rows) + ")")
+    elif filename.startswith("trained_"):
+        parts.append("from math import tanh")
+        parts.append("INPUTS = " + repr(model["INPUTS"]))
+        network = options.get("network", model["WEIGHTS"])
+        layers = ["    [\n" + "".join(f"        {list(row)!r},\n" for row in layer) + "    ]," for layer in network]
+        parts.append("WEIGHTS = [\n" + "\n".join(layers) + "\n]")
+    else:
+        return source.rstrip()
+
+    for name in ("choose_action", "weighted_sum"):
+        if name in functions:
+            parts.append(ast.get_source_segment(source, functions[name]))
+    return "\n\n".join(parts)
+
+
 def network_state(filename, generation, candidate):
     """Expose the selected policy as layers of bias-first neurons."""
     with contextlib.redirect_stdout(sys.stderr):
         model = runpy.run_path(str(engine_path(filename)))
-        policy = model["policy_for_generation"](int(generation), int(candidate))
-    inputs = model.get("INPUTS", ["positionY", "velocityY", "gateDistance", "gapOffset"])
+        policy = (model["choose_action"] if generation == "default" else
+                  model["policy_for_generation"](int(generation), int(candidate)))
+    # A continued model can return a partial of its parent's decision function.
+    function = getattr(policy, "func", policy)
+    source = getattr(function, "__globals__", model)
+    inputs = source.get("INPUTS", ["positionY", "velocityY", "gateDistance", "gapOffset"])
     options = getattr(policy, "keywords", {})
     weights = options.get("parameters")
+    if generation == "default" and filename in ("linear.py", "four_neurons.py"):
+        weights = policy.__defaults__[0]
     if weights is None:
-        source = getattr(policy, "__globals__", model)
         layers = options.get("network", source.get("WEIGHTS"))
     elif len(weights) == 5:
         layers = [[weights]]
@@ -166,7 +217,7 @@ def network_state(filename, generation, candidate):
 def check_decisions(filename, generation, candidate):
     with contextlib.redirect_stdout(sys.stderr):
         model = runpy.run_path(str(engine_path(filename)))
-        policy = (model["choose_action"] if filename == "hand_rule.py" else
+        policy = (model["choose_action"] if filename == "hand_rule.py" or generation == "default" else
                   model["policy_for_generation"](int(generation), int(candidate)))
 
     def matches(row):
@@ -203,6 +254,8 @@ if __name__ == "__main__":
         try:
             if len(sys.argv) == 5 and sys.argv[1] == "--check":
                 check_decisions(*sys.argv[2:])
+            elif len(sys.argv) == 5 and sys.argv[1] == "--code":
+                print(json.dumps(controller_code(*sys.argv[2:])))
             elif len(sys.argv) == 5 and sys.argv[1] == "--network":
                 network_state(*sys.argv[2:])
             elif len(sys.argv) == 3 and sys.argv[1] == "--training-state":

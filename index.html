@@ -205,6 +205,7 @@
         <div class="report-host"></div>
         <div class="test-footer">
           <button class="model-network" type="button" aria-haspopup="dialog">Neural network</button>
+          <button class="model-code" type="button" aria-haspopup="dialog">Code</button>
         </div>
         <dialog class="network-viewer player-card" aria-label="Neural network">
           <header class="network-header">
@@ -216,6 +217,17 @@
             </form>
           </header>
           <div class="network-body"></div>
+        </dialog>
+        <dialog class="code-viewer player-card" aria-label="Code">
+          <header class="network-header">
+            <div><h2>Code</h2><span class="network-shape"></span></div>
+            <form method="dialog">
+              <button type="submit" aria-label="Close code">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M20 4L4 20" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </form>
+          </header>
+          <pre tabindex="0" aria-label="Python source"><code></code></pre>
         </dialog>
       </div>
       <form class="continue-training" hidden>

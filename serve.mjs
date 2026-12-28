@@ -1,4 +1,5 @@
-import { evaluate } from "./metal.mjs";
+import { createHash } from "node:crypto";
+import { evaluate, validationBatch } from "./metal.mjs";
 import { registry, logTraining, logSingle } from "./registry.mjs";
 import { execFile, spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -220,6 +221,17 @@ const server = createServer(async (request, response) => {
       return json(response, 200, await listEngines());
     }
 
+    if (request.method === "GET" && pathname === "/api/models/code") {
+      const id = searchParams.get("id");
+      const engine = await findEngine(id);
+      const selection = engine && selectCandidate(engine, searchParams.get("generation"), searchParams.get("candidate"));
+      if (!engine || engine.error || selection === undefined || (!selection && engine.generations?.length))
+        return json(response, 404, { error: "Unknown controller or checkpoint." });
+      const { stdout } = await execute(python, [bridge, "--code", id,
+        String(selection?.generation ?? "default"), String(selection?.candidate ?? "default")], { timeout: 5000 });
+      return json(response, 200, JSON.parse(stdout));
+    }
+
     if (request.method === "GET" && pathname === "/api/models/network") {
       const id = searchParams.get("id");
       const engine = await findEngine(id);
@@ -307,7 +319,18 @@ const server = createServer(async (request, response) => {
       if (streaming) openStream(response);
       try {
         const startedAt = new Date().toISOString();
-        const result = await runEngine(input.id, input.seed, {
+        const model = await readFile(new URL("./models/" + encodeURIComponent(input.id), import.meta.url));
+        const hash = createHash("sha256").update(model).digest("hex");
+        const batch = await validationBatch(input.id, selection, hash, [input.seed]).catch(error => {
+          console.warn("Using Python evaluation", error.message);
+          return null;
+        });
+        const gpu = batch?.[0];
+        if (gpu && streaming) sendEvent(response, {type:"actions", actions:gpu.actions});
+        const result = gpu ? (streaming ? {
+          ticksSurvived: gpu.ticks, secondsSurvived: gpu.ticks / tickRate,
+          gatesCleared: gpu.gates, outcome: gpu.outcome,
+        } : {actions: gpu.actions}) : await runEngine(input.id, input.seed, {
           response,
           generation: selection?.generation,
           candidate: selection?.candidate,

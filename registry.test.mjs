@@ -9,6 +9,21 @@ import { randomUUID } from "node:crypto";
 import { controller, runEpisode } from "./flight.mjs";
 import { normalize,registry } from "./registry.mjs";
 
+test("network and code viewers follow the chosen checkpoint across an input change", () => {
+  const bridge = (...args) => JSON.parse(execFileSync("python3", ["engine_bridge.py", ...args]));
+  const parent = "four_neurons.py";
+  const child = bridge().find(engine => engine.sourceEngine === parent &&
+    engine.firstSavedGeneration === 201 && engine.inputs.includes("nextGapDelta"));
+  const checkpoint = ["200", "14"];
+  for (const mode of ["--network", "--code"]) {
+    assert.deepEqual(bridge(mode, child.id, ...checkpoint), bridge(mode, parent, ...checkpoint));
+  }
+  const current = bridge("--network", child.id, "264", "21");
+  assert.deepEqual(current.inputs, child.inputs);
+  assert.equal(current.layers[0][0].length, current.inputs.length + 1);
+  assert.match(bridge("--code", child.id, "264", "21"), /nextGapDelta/);
+});
+
 test("historical results include all branches, untested models and validated checkpoints",async()=>{
   const engines=JSON.parse(execFileSync("python3",["engine_bridge.py"]));
   const {rows,warnings}=await registry(engines);

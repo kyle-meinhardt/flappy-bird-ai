@@ -23,9 +23,18 @@ const normalFiles = [
 ];
 const reports = new Set();
 const networks = new Map();
+const code = new Map();
 for (const row of snapshot.rows) {
   if (row.file) reports.add(row.file);
-  if (!row.runs.length || row.weights || !row.available || !row.generation || row.candidate == null) continue;
+  if (row.available && row.engine && (row.candidate != null || row.generation == null)) {
+    const generation = String(row.generation ?? "default");
+    const candidate = String(row.candidate ?? "default");
+    const key = row.engine + "-" + generation + "-" + candidate + ".json";
+    if (!code.has(key) && (row.generation != null || !row.config))
+      code.set(key, engineData("--code", row.engine, generation, candidate));
+  }
+  // The viewer also works on training checkpoints before their first test.
+  if (row.weights || !row.available || !row.generation || row.candidate == null) continue;
   const file = `${row.engine}-g${row.generation}-c${row.candidate}.json`;
   if (!networks.has(file)) {
     const network = engineData("--network", row.engine, String(row.generation), String(row.candidate));
@@ -39,7 +48,9 @@ if ((await readdir(output)).length) throw new Error("The public output directory
 const archive = join(output, "archive");
 await mkdir(join(archive, "reports"), { recursive: true });
 await mkdir(join(archive, "networks"));
+await mkdir(join(archive, "code"));
 await Promise.all([
+  ...[...code].map(([file, text]) => writeFile(join(archive, "code", file), JSON.stringify(text))),
   ...normalFiles.map(file => copyFile(source(file), join(output, file))),
   ...[...reports].map(file => copyFile(source(join("experiments", file)), join(archive, "reports", file))),
   ...[...networks].map(([file, network]) => writeFile(join(archive, "networks", file), JSON.stringify(network))),

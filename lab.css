@@ -331,9 +331,8 @@ progress::-moz-progress-bar { background: #29d626 }
 .legend span::before { content: ""; display: inline-block; width: 1.2em; height: 4px; margin-right: .4em; vertical-align: middle; background: #4a38bc }
 .legend span + span::before { background: #c15e15 }
 .legend span + span + span::before { background: #669273 }
-.test-footer { margin-top: calc(.49 * var(--gap)) }
-.test-footer:has(button[hidden]) { display: none }
-.model-network { min-height: calc(.9 * var(--control)); padding: .18em .64em; font-size: .95em }
+.test-footer { display: flex; align-items: center; gap: .65em; margin-top: calc(.49 * var(--gap)) }
+.test-footer button { min-height: calc(.9 * var(--control)); padding: .18em .64em; font-size: .95em }
 dialog { padding: 0; overscroll-behavior: contain }
 dialog::backdrop { background: #2c0c396e }
 #film { width: min(96vw, 480px); text-align: center; --rim: 4px }
@@ -343,7 +342,7 @@ dialog::backdrop { background: #2c0c396e }
 
 
 /* Interactive network viewer */
-.network-viewer {
+.network-viewer, .code-viewer {
   width:min(96vw,1360px,136dvh);
   max-width:none;
   max-height:95dvh;
@@ -353,6 +352,25 @@ dialog::backdrop { background: #2c0c396e }
   overscroll-behavior:contain;
   container-type:inline-size;
 }
+.code-viewer { width:min(96vw,1050px) }
+.code-viewer pre {
+  margin: .5em 1.3em 1.3em;
+  padding: 1.1em;
+  max-height: 70dvh;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  text-align: left;
+  font: 500 clamp(13px,1.65cqi,17px)/1.55 ui-monospace, Menlo, monospace;
+  user-select: text;
+  white-space: pre;
+}
+.code-viewer code { font: inherit; user-select: text }
+.code-viewer .code-keyword { color:#6922aa; font-weight:700 }
+.code-viewer .code-string { color:#006753 }
+.code-viewer .code-comment { color:#735e68; font-style:italic }
+.code-viewer .code-number { color:#974106 }
 .network-header,.network-header > div {
   display:flex;
   align-items:center;
@@ -565,7 +583,7 @@ dialog::backdrop { background: #2c0c396e }
   .stepper { width: min(100%, 260px); grid-template-columns: 44px 1fr 44px }
   .stepper input { min-height: 44px }
   #run-key { font-size: 14px; column-gap: 20px }
-  .model-network { width: 100%; min-height: 40px }
+  .test-footer button { flex: auto; min-height: 40px }
 }
 @container (max-width: 345px) {
   .engine-testing:not(:has(.engine-selection[hidden])) { grid-template-columns: minmax(0,1fr) }
@@ -589,8 +607,7 @@ dialog::backdrop { background: #2c0c396e }
 @media (max-height: 680px) {
   #replay-bar { font-size: 13px; gap: 3px 6px }
   .model-results { display: flex; flex-direction: column }
-  .test-footer { order: -1; margin: 0 0 var(--gap); text-align: right }
-  .model-network { width: auto }
+  .test-footer { order: -1; margin: 0 0 var(--gap); justify-content: flex-end }
 }
 @media (orientation: portrait), (max-width: 540px) {
   #pilot-tabs, #batch-controls, #replay-bar {

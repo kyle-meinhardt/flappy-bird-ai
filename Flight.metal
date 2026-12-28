@@ -26,8 +26,11 @@ kernel void flights(device const uint *spec [[buffer(0)]],
     float velocity = 0;
     uint gates = 0, checks = 0, outcome = 0, ticks = 0;
     for (; ticks < 78683u; ) {
-        float features[5] = {float(y-190)/200.f, velocity/8.f, float(x-80)/288.f,
-                             float(y+10-center)/48.f, float(next-center)/48.f};
+        float features[7] = {float(y-190)/200.f, velocity/8.f, float(x-80)/288.f,
+                             float(y+10-center)/48.f, float(next-center)/48.f,
+                             // Four-bit codes use exact pixel thresholds before normalization.
+                             float(int(x-80 >= 17) + int(x-80 >= 25)),
+                             float(int(y+10-center >= 10) + int(y+10-center >= 29) + int(y+10-center >= 37))};
         float a[16], b[16];
         for (uint i=0; i<inputs; ++i) a[i] = features[spec[5+i]];
         uint k = 1, count = inputs;
@@ -44,7 +47,7 @@ kernel void flights(device const uint *spec [[buffer(0)]],
         float score = weights[k++];
         for (uint i=0; i<count; ++i) score += a[i]*weights[k++];
         bool flap = score > 0;
-        if (!(abs(score) > tolerance)) {
+        if (tolerance > 0 && !(abs(score) > tolerance)) {
             if (checks < 16) {
                 device uint *check = result + 4 + checks*6;
                 check[0] = as_type<uint>(y);
