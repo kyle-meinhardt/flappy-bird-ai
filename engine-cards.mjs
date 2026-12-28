@@ -211,6 +211,10 @@ export function createEngineCards(onBatchStart, onSelect) {
       const request = ++revision;
       if (!diagram.open) return;
       diagram.querySelector(".network-shape").textContent = "";
+      if (engine.id === "four_bit.py") {
+        body.textContent = "Gap offset (0–3) × +1 and gate distance (0–2) × −1 feed one output. Flap if the sum is positive. Bias is zero.";
+        return;
+      }
       if (engine.id === baselineId) {
         body.textContent = "Gap offset > 0.20 → flap. Otherwise coast. This fixed rule has no neural network.";
         return;

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Clear 1,000 consecutive gates on each of 100 unseen courses. The three-neuron checkpoint reached **100/100 on Validation v1**. The reserved final test is the next independent benchmark.
+Clear 1,000 consecutive gates on each of 100 unseen courses. The three-neuron checkpoint and the simplified four-bit controller both reached **100/100 on Validation v1**. The reserved final test is the next independent benchmark.
 
 ## Experiments
 
@@ -104,6 +104,50 @@ flap = (y >= 349) or (d >= 14 and d >= 2.5 * x - 25.5)
 
 GPU and CPU agreed on every outcome and tick count, and the saved Python policy matched all 7,868,300 validation decisions. A separate check covered 277,380 reachable gate transitions under the current physics. The tightest pipe clearance was one pixel. [Winning checkpoint’s 100 validation runs](three-neuron-validation.csv)
 
+### Experiment 9 — From three neurons to a four-bit controller
+
+Could we keep the three-neuron winner’s score with fewer measurements and simpler arithmetic? We started with Generation 4, candidate 2 from Experiment 8 and kept the same physics, 1,000-gate target, and 100 Validation v1 courses.
+
+#### What we could remove
+
+**Quantization** reduces the number of values a signal can take. Replacing each hidden neuron’s smooth output with a single yes/no decision preserved all 7,868,300 flap and coast decisions on the original validation flights. Rounding the three hidden biases to five bits with a shared scale also gave 100/100 with binary activations. Four-bit biases gave 0/100. Rounding can shift the moment the bird flaps by a critical tick.
+
+**Pruning** removes connections or biases. We tried every combination of keeping or zeroing the 11 nonzero parameters, with both smooth and binary activations. Of the 2,048 combinations in each case, only the intact model finished all 100 courses. Simply removing the floor guard failed, even though it was rarely active.
+
+#### Changing the inputs
+
+The original approach rule let the bird fall farther when the gate was farther away. At long distances the permitted drop grew so large that the bird needed its floor guard. We capped that allowance, then searched on training courses for a few distance bands with fixed flap thresholds. This let us drop the height input and all three hidden neurons. The new policy flies a different path from the original.
+
+| Horizontal distance to the gate’s leading edge | Flap when the bird’s center is this far below the gap center |
+| --- | --- |
+| 25 pixels or more | 37 pixels or more |
+| 17–24 pixels | 29 pixels or more |
+| 16 pixels or less, including inside the gate | 10 pixels or more |
+
+The [Python controller](../models/four_bit.py) converts the observations back to pixels, then counts how many thresholds each measurement crosses.
+
+```python
+distance = int(x >= 17) + int(x >= 25)
+offset = int(d >= 10) + int(d >= 29) + int(d >= 37)
+flap = offset > distance
+```
+
+For example, 20 pixels from the gate and 30 pixels below center gives distance 1 and offset 2, so the bird flaps. At 25 pixels away, the same offset gives a tie and the bird coasts.
+
+**Four bits** describes the two encoded readings. Distance uses two bits for values 0–2 and offset uses two bits for values 0–3. The five thresholds require additional storage. The comparison is equivalent to a perceptron with weights +1 for offset and −1 for distance, zero bias, and no hidden layer. We classify it as a fixed rule because we designed the encoding and searched for the thresholds separately from neuroevolution.
+
+#### Why we kept four bits
+
+| Controller | Runs reaching 1,000 gates on Validation v1 | Gates cleared on stress seed `3476708067` |
+| --- | ---: | ---: |
+| Original three-neuron checkpoint | 100/100 | 1,000 |
+| Three-bit inputs | 100/100 | 2 |
+| Four-bit inputs | 100/100 | 1,000 |
+
+The three-bit version used just two distance bands, with a cutoff at 72 pixels and flap thresholds of 18 and 54 pixels. On the extra stress course, the gap center dropped from 133 to 310 pixels. The bird touched the upper pipe at gate three. The four-bit version passed that gate and finished the course.
+
+The [four-bit validation report](../experiments/four_bit.py-test.json) records all 100 seeds and outcomes. Python and browser replay agreed on all 7,868,300 decisions. In a separate check, we took every reachable state at the start of a gate and tried all 180 legal gap heights until no new states appeared. The controller survived **1,559,520 transitions** with a minimum clearance of one pixel at the pipes and 35 pixels above the floor. This check applies to the current simulator physics. The reserved final-test courses remain unplayed.
+
 ## Simulator
 
 - **Mechanics.** Use Android v1.3 as documented by Flappy Bird Restored. The glider runs at 60 ticks per second, truncates vertical position each tick, and treats hitbox edge contact as a collision. [Reference](https://github.com/FlappyBirdRestored/flappybird-restored/tree/08e76fcd8d31c4ae1b55d696c097f95d94228436)
@@ -144,4 +188,4 @@ GPU and CPU agreed on every outcome and tick count, and the saved Python policy 
 
 ## Next steps
 
-Evaluate the frozen three-neuron checkpoint and hand-written baseline on the same 100 reserved final-test courses. Report those scores separately from Validation v1.
+Evaluate the frozen three-neuron checkpoint, four-bit controller, and hand-written baseline on the same 100 reserved final-test courses. Report those scores separately from Validation v1.

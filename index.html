@@ -64,6 +64,12 @@
       <summary>Description</summary>
       <p>The bird flaps when it falls more than 20% of the gap’s half-height below the center. This fixed rule is our starting point for comparing trained controllers.</p>
     </details>
+    <details class="experiment-overview player-card" data-engine="four_bit.py" hidden>
+      <summary>Description</summary>
+      <p>We simplified the three-neuron controller into a fixed rule. Two bits encode horizontal gate distance and two encode how far the bird is below the gap center. One comparison decides when to flap.</p>
+      <p>At least 25 pixels from the gate, the bird flaps when it falls 37 pixels below center. At 17–24 pixels, the threshold drops to 29. Closer in and through the gate, it drops to 10.</p>
+      <p>We chose these thresholds by searching on training courses and checking legal gate transitions. This controller has no hidden layer or training generations.</p>
+    </details>
     <details class="experiment-overview player-card" data-engine="linear.py" hidden>
       <summary>Description</summary>
       <p>We evolved a fixed linear flap controller by mutating its four weights and bias over 200 generations.</p>

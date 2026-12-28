@@ -173,7 +173,7 @@ export async function registry(engines) {
         row.commit=saved.commit;
         row.durationMs=saved.durationMs;
       }
-      if(id==="hand_rule.py") delete row.config;
+      if(id==="hand_rule.py" || id==="four_bit.py") delete row.config;
       row.through=engine.trainedThrough??engine.generations?.at(-1)?.generation;
     }
   }

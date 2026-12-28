@@ -159,11 +159,20 @@ async function inlineReplay(r,i,short,startPaused=false){
     if(!paused)pending=requestAnimationFrame(frame);
   }catch(e){if(id===replayId)caption.textContent=e.message;}
 }
+// Mirror models/four_bit.py for local and archived replays.
+function fourBitAction(flight) {
+  const {gateDistance, gapOffset} = observe(flight);
+  const x = Math.round(gateDistance * 288);
+  const d = Math.round(gapOffset * 48);
+  return d >= (x >= 25 ? 37 : x >= 17 ? 29 : 10);
+}
+
 async function recordedActions(r,run){
     const flight=createFlight(run.seed);
     let actions=[];
-    if(r.weights || r.engine==="hand_rule.py" || (r.engine==="linear.py"&&!r.generation)){
-      const policy=r.weights?controller(r.weights):s=>observe(s).gapOffset>0.2;
+    if(r.weights || r.engine==="four_bit.py" || r.engine==="hand_rule.py" || (r.engine==="linear.py"&&!r.generation)){
+      const policy = r.engine === "four_bit.py" ? fourBitAction :
+        r.weights ? controller(r.weights) : s => observe(s).gapOffset > 0.2;
       while(flight.alive&&flight.cleared<courseTarget){
         const flap=policy(flight);
         actions.push(flap);
@@ -252,7 +261,7 @@ function detail(record,inline=false){
   lab.innerHTML=`${inline?"":`<a href="#experiments">← Experiments</a>
     <section class="block player-card">
     <div class="between"><h1>${titleText(record)}</h1><span>${tag(record)} · ${esc(record.date.slice(0,10))}</span></div>
-    <p>${esc(c?.hypothesis|| (c?arch(record)+" · "+c.inputs.join(", "):"Flap when the gap offset exceeds 0.20."))}</p>
+    <p>${esc(c?.hypothesis|| (c?arch(record)+" · "+c.inputs.join(", "):record.engine==="four_bit.py" ? "Compare two quantized inputs using four bits in total." : "Flap when the gap offset exceeds 0.20."))}</p>
     ${record.name.includes("Reliability")?"<p>The archived reliability ranking is unavailable in this trainer.</p>":""}
     <div class="actions">${!publicArchive&&record.available&&!inline?'<button id="test">Test model</button>':""}
     ${!publicArchive&&record.available&&c&&!inline?'<button id="continue">Continue training</button>':""}
@@ -299,7 +308,7 @@ function detail(record,inline=false){
 
 function previewSavedRun(record) {
   if (!record?.runs?.length || selectedCard?.previewRunning || selectedCard?.batchRunning) return;
-  if (!record.weights && record.engine !== "hand_rule.py" &&
+  if (!record.weights && record.engine !== "hand_rule.py" && record.engine !== "four_bit.py" &&
       (record.generation == null || (publicArchive && !record.network))) return;
   const worst = record.runs.findIndex(run => run.gates === record.stats.min);
   if (worst >= 0) choose(record, worst, true);

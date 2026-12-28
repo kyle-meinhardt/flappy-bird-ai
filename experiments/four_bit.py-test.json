@@ -1,0 +1,714 @@
+{
+  "model": "four_bit.py",
+  "target": 1000,
+  "tickRate": 60,
+  "plannedRuns": 100,
+  "seedSuite": "Validation v1",
+  "simulatorSha256": "cf0b1d147fc0a4d89a0fef880badff8306d0c62bdd516cd6fcc509dea7a02d77",
+  "modelSha256": "a6defda5e2cd6403530a6248406c875a5f62d71bb95412723636ef63f537f21f",
+  "status": "complete",
+  "startedAt": "2026-12-28T19:06:07.125Z",
+  "backend": "CPU",
+  "runs": [
+    {
+      "seed": 10001,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10018,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10035,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10052,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10069,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10086,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10103,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10120,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10137,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10154,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10171,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10188,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10205,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10222,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10239,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10256,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10273,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10290,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10307,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10324,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10341,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10358,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10375,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10392,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10409,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10426,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10443,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10460,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10477,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10494,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10511,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10528,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10545,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10562,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10579,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10596,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10613,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10630,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10647,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10664,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10681,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10698,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10715,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10732,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10749,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10766,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10783,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10800,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10817,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10834,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10851,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10868,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10885,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10902,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10919,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10936,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10953,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10970,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 10987,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11004,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11021,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11038,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11055,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11072,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11089,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11106,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11123,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11140,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11157,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11174,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11191,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11208,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11225,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11242,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11259,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11276,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11293,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11310,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11327,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11344,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11361,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11378,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11395,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11412,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11429,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11446,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11463,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11480,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11497,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11514,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11531,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11548,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11565,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11582,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11599,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11616,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11633,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11650,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11667,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    },
+    {
+      "seed": 11684,
+      "ticksSurvived": 78683,
+      "secondsSurvived": 1311.3833333333334,
+      "gatesCleared": 1000,
+      "outcome": "target_reached"
+    }
+  ]
+}
