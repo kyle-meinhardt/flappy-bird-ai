@@ -1,8 +1,7 @@
-import { courseTarget } from "./flight.mjs";
 
 const baselineId = "hand_rule.py";
 const neuroEvolutionId = "linear.py";
-const historicalLabels = new Map([[neuroEvolutionId, "4–1 · LCN"], ["four_neurons.py", "4–4–1 · FHNCN"]]);
+const historicalLabels = new Map([[neuroEvolutionId, "Linear"], ["four_neurons.py", "Four neurons"]]);
 const engineTabOrder = new Map([baselineId, neuroEvolutionId, "four_neurons.py"]
   .map((id, index) => [id, index]));
 const experimentUrl = "./api/models/experiment";
@@ -17,41 +16,12 @@ const overviewContainer = playerPanel.parentElement;
 const listStatus = document.getElementById("engine-list-status");
 const template = document.getElementById("engine-card");
 
+const validationRunCount = 100;
 const statFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
-function showBatchStats(section, counts, target = courseTarget) {
-  const sorted = [...counts].sort((a, b) => a - b);
-  const size = sorted.length;
-  const average = sorted.reduce((total, value) => total + value, 0) / size;
-  const middle = Math.floor(size / 2);
-  const variance = sorted.reduce((total, value) => total + (value - average) ** 2, 0) / size;
-  const stats = size ? {
-    highest: sorted.at(-1),
-    lowest: sorted[0],
-    average,
-    median: size % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2,
-    deviation: Math.sqrt(variance),
-    completions: sorted.filter(gates => gates === target).length,
-  } : {};
-  section.querySelector(".statistics-scope").textContent =
-    size ? `${size} runs · gates cleared` : "Gates cleared";
-  for (const field of section.querySelectorAll("[data-stat]")) {
-    const value = stats[field.dataset.stat];
-    field.textContent = value === undefined ? "—" : statFormat.format(value);
-  }
-}
-
-function showSingleStats(card) {
-  card.runScore.textContent = card.stats.last ?? "—";
-  card.highScore.textContent = card.stats.best ?? "—";
-}
-
-export function setSingleRunning(card, running) {
-  card.singleRunning = running;
-  const testing = running || card.batchRunning;
-  card.runCount.disabled = testing;
-  card.button.disabled = testing || (card.runCount.valueAsNumber > 1 && !card.batchReady);
-  card.generationSelect.disabled = testing || card.previewRunning;
+export function updateTestControls(card) {
+  card.button.disabled = card.batchRunning || !card.batchReady;
+  card.generationSelect.disabled = Boolean(card.batchRunning || card.previewRunning);
   card.candidateSelect.disabled = card.generationSelect.disabled;
 }
 
@@ -61,8 +31,9 @@ function connectTabKeys(tabList, select) {
     const tabs = [...tabList.querySelectorAll('[role="tab"]')];
     const index = tabs.indexOf(event.target);
     let next;
-    if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
-    else if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    const vertical = tabList.getAttribute("aria-orientation") === "vertical";
+    if (event.key === (vertical ? "ArrowUp" : "ArrowLeft")) next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === (vertical ? "ArrowDown" : "ArrowRight")) next = (index + 1) % tabs.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = tabs.length - 1;
     else return;
@@ -78,13 +49,20 @@ function setTabSelected(tab, panel, selected) {
   panel.hidden = !selected;
 }
 
-function connectTabs(panel, id) {
+function connectTabs(panel, id, card) {
   const tabList = panel.querySelector(".engine-tabs");
-  const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
-  const panes = [panel.querySelector(".continue-training"), panel.querySelector(".engine-testing")];
+  const train = panel.querySelector(".continue-training");
+  if (!train.dataset.engine) tabList.firstElementChild.remove();
+  const tabs = [...tabList.children];
+  const testing = panel.querySelector(".engine-testing");
+  const results = panel.querySelector(".model-results");
+  const panes = train.dataset.engine ? [train,testing,results] : [testing,results];
 
   function select(activeTab) {
     tabs.forEach((tab, i) => setTabSelected(tab, panes[i], tab === activeTab));
+    if (!panel.hidden) document.dispatchEvent(new CustomEvent("lab-mode", {
+      detail: {card, results:!results.hidden}
+    }));
   }
 
   tabs.forEach((tab, i) => {
@@ -96,18 +74,23 @@ function connectTabs(panel, id) {
     tab.addEventListener("click", () => select(tab));
   });
   connectTabKeys(tabList, select);
-  select(tabs[1]);
+  card.showResults = () => select(tabs[panes.indexOf(results)]);
+  card.showResults();
   tabList.hidden = false;
 }
 
-export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelect) {
+export let catalogReady;
+export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
   const cards = new Map();
   let selected = { id: "human", tab: playerTab, panel: playerPanel };
   const player = selected;
   const train = { id: "train", tab: trainTab, panel: document.getElementById("training-form") };
 
   function select(tab) {
-    if (tab === selected.tab) return;
+    if (tab === selected.tab) {
+      selected.showResults?.();
+      return;
+    }
     const next = tab === playerTab ? player : tab === trainTab ? train : cards.get(tab.dataset.engine);
     setTabSelected(selected.tab, selected.panel, false);
     setTabSelected(next.tab, next.panel, true);
@@ -116,13 +99,13 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
       overview.hidden = overview.parentElement === overviewContainer && overview.dataset.engine !== selected.id;
     }
     onSelect(selected === player ? null : selected);
-
-    if (tabStrip.contains(tab)) {
-      const strip = tabStrip.getBoundingClientRect();
-      const bounds = tab.getBoundingClientRect();
-      if (bounds.left < strip.left) tabStrip.scrollLeft += bounds.left - strip.left;
-      else if (bounds.right > strip.right) tabStrip.scrollLeft += bounds.right - strip.right;
+    if (selected.showResults) {
+      selected.showResults();
+      return;
     }
+    document.dispatchEvent(new CustomEvent("lab-mode", {
+      detail:{card:selected,results:selected.panel.querySelector(".model-results")?.hidden===false}
+    }));
   }
 
   pilotTabs.addEventListener("click", event => {
@@ -145,47 +128,67 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
     setTabSelected(tab, panel, false);
     const testForm = panel.querySelector(".test-settings");
     const button = panel.querySelector(".test-engine");
-    const runCount = testForm.elements.runs;
-    const single = panel.querySelector(".single-test");
-    const batch = panel.querySelector(".batch-experiment");
     const generationSelect = panel.querySelector(".engine-generation");
     const candidateSelect = panel.querySelector(".engine-candidate");
     const card = {
       id: engine.id,
       panel,
       tab,
-      status: panel.querySelector(".single-test-status"),
-      runScore: panel.querySelector(".single-run-score"),
-      highScore: panel.querySelector(".single-high-score"),
       button,
-      runCount,
       generationSelect,
       candidateSelect,
-      stats: { runs: 0 },
-      baseStorageKey: engine.id === baselineId
-        ? "tiny-flight-lab.engine-stats.hand_rule.py.v2"
-        : `tiny-flight-lab.engine-stats.${engine.id}`,
     };
+    const overview = [...experimentOverviews].find(item => item.dataset.engine === engine.id)
+      ?? document.createElement("details");
+    if (!overview.dataset.engine) {
+      overview.className = "experiment-overview player-card";
+      overview.append(document.createElement("summary"), document.createElement("p"));
+      const through = engine.trainedThrough ?? engine.generations?.at(-1)?.generation;
+      overview.querySelector("p").textContent = through
+        ? `${engine.name} evolved through generation ${through}. Select a generation and candidate to inspect its connections or test it on a course.`
+        : engine.name;
+    }
+    const heading = overview.querySelector("summary");
+    if (heading.textContent) tab.title = heading.textContent;
+    heading.textContent = "Description";
+    overview.hidden = false;
+    overview.classList.remove("player-card");
+    panel.querySelector(".model-advanced").append(overview);
+    const diagram = panel.querySelector(".model-network");
+    const body = diagram.querySelector(".network-body");
+    let revision = 0;
+    async function refreshNetwork() {
+      const request = ++revision;
+      if (!diagram.open) return;
+      if (engine.id === baselineId) {
+        body.textContent = "Gap offset > 0.20 → flap. Otherwise coast. This fixed rule has no neural network.";
+        return;
+      }
+      if (card.generation == null) {
+        body.textContent = "This controller has no saved network.";
+        return;
+      }
+      body.textContent = "Loading network…";
+      try {
+        const query = new URLSearchParams({ id: engine.id, generation: card.generation, candidate: card.candidate });
+        const response = await fetch("./api/models/network?" + query);
+        if (!response.ok) throw new Error();
+        const network = await response.json();
+        if (revision === request) drawNetwork(body, network, card);
+      } catch {
+        if (revision === request) body.textContent = "Network unavailable for this candidate.";
+      }
+    }
+    diagram.addEventListener("toggle", refreshNetwork);
     function loadSelection() {
       card.generation = generationSelect.value ? Number(generationSelect.value) : null;
       card.candidate = candidateSelect.value ? Number(candidateSelect.value) : null;
+      panel.querySelector(".checkpoint").textContent = card.generation == null
+        ? (card.id === baselineId ? "Handwritten flap rule" : "")
+        : `Generation ${card.generation} · Candidate ${card.candidate}`;
+      refreshNetwork();
       generationSelect.nextElementSibling.textContent = card.generation === null ? "" : `Generation ${card.generation}`;
       candidateSelect.nextElementSibling.textContent = card.candidate === null ? "" : `Candidate ${card.candidate}`;
-      const winner = engine.generations?.find(option => option.generation === card.generation)?.candidate;
-      card.storageKey = card.generation === null ? card.baseStorageKey :
-        `${card.baseStorageKey}.gen-${card.generation}${card.candidate === winner ? "" : `.candidate-${card.candidate}`}`;
-      card.stats = { runs: 0 };
-      try {
-        if (engine.id === baselineId) {
-          localStorage.removeItem("tiny-flight-lab.engine-stats.hand_rule.py");
-        }
-        const saved = JSON.parse(localStorage.getItem(card.storageKey));
-        if (saved && Number.isSafeInteger(saved.runs)) card.stats = saved;
-      } catch {
-        // Keep statistics in memory if browser storage is unavailable.
-      }
-      card.status.textContent = "Ready";
-      showSingleStats(card);
       card.experiment?.disconnect();
       card.experiment = connectExperiment(card, onBatchStart);
     }
@@ -215,18 +218,9 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
     } else {
       loadSelection();
     }
-    runCount.addEventListener("input", () => {
-      const multiple = runCount.valueAsNumber > 1;
-      single.hidden = multiple;
-      batch.hidden = !multiple;
-      setSingleRunning(card, card.singleRunning ?? false);
-    });
     testForm.addEventListener("submit", event => {
       event.preventDefault();
-      if (button.disabled || !testForm.reportValidity()) return;
-      const runs = runCount.valueAsNumber;
-      if (runs === 1) onTest(engine.id, card);
-      else card.experiment.start(runs);
+      if (!button.disabled) card.experiment.start();
     });
     cards.set(engine.id, card);
     const order = engineTabOrder.get(engine.id) ?? Infinity;
@@ -238,8 +232,8 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
     if (historicalLabels.has(engine.id) || engine.id.startsWith("trained_")) {
       const continuation = panel.querySelector(".continue-training");
       continuation.dataset.engine = engine.id;
-      connectTabs(panel, id);
     }
+    connectTabs(panel, id, card);
     connectPlayback(panel);
     return card;
   }
@@ -261,17 +255,14 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
           : `Starts from the saved Generation ${generation} population.`;
       }
     }
-    if (card.tab.textContent !== label) card.tab.textContent = label;
-    const overview = [...experimentOverviews].find(item => item.dataset.engine === engine.id);
-    if (historicalLabels.has(engine.id) && overview) {
-      const title = overview.querySelector("summary").textContent;
-      card.tab.setAttribute("aria-label", `${label} · ${title}`);
-      card.tab.title = title;
-      if (overview.parentElement !== card.panel) {
-        overview.hidden = false;
-        card.panel.prepend(overview);
-      }
-    }
+    const heading = card.panel.querySelector(".model-heading h1");
+    const custom = engine.id.startsWith("trained_") && engine.inputs;
+    const name = custom ? `${engine.inputs.length} inputs · ${engine.layers.join(" × ") || "Linear"}` : label;
+    const display = custom ? `${name} · ${engine.id.slice(8,12)}` : name;
+    if (card.tab.textContent !== display) card.tab.textContent = display;
+    const title = engine.id === "four_neurons.py" ? "Four-neuron network" :
+      engine.id === neuroEvolutionId ? "Linear controller" : name;
+    if (heading.textContent !== title) heading.textContent = title;
     return card;
   }
 
@@ -295,7 +286,7 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
         card.experiment.disconnect();
         card.tab.remove();
         const overview = card.panel.querySelector(".experiment-overview");
-        if (overview) {
+        if (overview?.dataset.engine) {
           overview.hidden = true;
           overviewContainer.prepend(overview);
         }
@@ -311,90 +302,36 @@ export function createEngineCards(onTest, onBatchStart, connectPlayback, onSelec
     }
   }
 
-  refresh();
+  catalogReady=refresh();
   return engine => {
     catalogRevision++;
     select(ensureEngine(engine).tab);
   };
 }
 
-export function recordTest(card, cleared, seed) {
-  card.stats = {
-    last: cleared,
-    best: Math.max(cleared, card.stats.best ?? 0),
-    runs: card.stats.runs + 1,
-    seed,
-  };
-  showSingleStats(card);
-  try {
-    localStorage.setItem(card.storageKey, JSON.stringify(card.stats));
-  } catch {
-    // The panel retains its in-memory statistics.
-  }
-}
-
 function connectExperiment(card, onBatchStart) {
-  const section = card.panel.querySelector(".batch-experiment");
   const query = new URLSearchParams({ id: card.id });
   if (card.generation !== null) query.set("generation", card.generation);
   if (card.candidate !== null) query.set("candidate", card.candidate);
   const url = `${experimentUrl}?${query}`;
-  const status = section.querySelector(".experiment-status");
-  const details = section.querySelector("details");
-  const count = section.querySelector(".experiment-count");
-  const rows = section.querySelector("tbody");
-  const outcomes = {
-    gate_collision: "Pipe hit",
-    ground_collision: "Ground hit",
-    target_reached: "Finished",
-  };
+  const status = card.panel.querySelector(".experiment-status");
   let timer;
-  let displayedReport;
   let batchRunning = false;
   let awaitingPreview = false;
   let previewedBatch;
   let requestNumber = 0;
   card.batchReady = false;
-  setSingleRunning(card, card.singleRunning ?? false);
+  updateTestControls(card);
   status.textContent = "Loading experiment…";
-  showBatchStats(section, []);
-  details.hidden = true;
-  details.open = false;
-  rows.replaceChildren();
-
-  function beginBatch() {
-    batchRunning = true;
-    card.batchRunning = true;
-    setSingleRunning(card, card.singleRunning ?? false);
-    card.stats = { runs: 0 };
-    try {
-      localStorage.removeItem(card.storageKey);
-    } catch {
-      // The current card still starts with empty statistics.
-    }
-    showSingleStats(card);
-    showBatchStats(section, []);
-    displayedReport = undefined;
-    rows.replaceChildren();
-    details.open = false;
-    details.hidden = true;
-    count.textContent = "";
-  }
-
   function render(report) {
     const completed = report.runs.length;
     const running = report.status === "running";
     card.batchReady = true;
-    if (running && !batchRunning) beginBatch();
-    if (running || awaitingPreview) {
-      card.runCount.value = String(report.plannedRuns);
-      card.runCount.dispatchEvent(new Event("input"));
-    }
     if (!running && batchRunning) {
-      batchRunning = false;
-      card.batchRunning = false;
-      setSingleRunning(card, card.singleRunning ?? false);
+      document.dispatchEvent(new CustomEvent("lab-finished", { detail: card }));
     }
+    batchRunning = running;
+    card.batchRunning = running;
     const id = report.startedAt ?? "initial";
     if (report.startedAt && (running || awaitingPreview)) {
       if (previewedBatch !== report.startedAt) {
@@ -403,40 +340,11 @@ function connectExperiment(card, onBatchStart) {
       }
       awaitingPreview = false;
     }
-    if (report.status === "complete" && completed === report.plannedRuns && displayedReport !== id) {
-      showBatchStats(section, report.runs.map(run => run.gatesCleared), report.target);
-      const metadata = {
-        suite: report.seedSuite,
-        model: report.model,
-        generation: report.generation ? `${report.generation} / ${report.candidate}` : undefined,
-        "model-version": report.modelSha256,
-        "simulator-version": report.simulatorSha256,
-        target: Number.isInteger(report.target) ? `${statFormat.format(report.target)} gates` : undefined,
-      };
-      for (const field of details.querySelectorAll("[data-metadata]")) {
-        field.textContent = metadata[field.dataset.metadata] ?? "Not recorded";
-      }
-      displayedReport = id;
-      details.querySelector(".generation-metadata").hidden = report.generation == null;
-      rows.replaceChildren();
-      for (const run of report.runs) {
-        const row = rows.insertRow();
-        const values = [
-          rows.rows.length,
-          run.seed,
-          run.gatesCleared,
-          run.ticksSurvived,
-          run.secondsSurvived.toFixed(2),
-          outcomes[run.outcome] ?? run.outcome,
-        ];
-        for (const value of values) row.insertCell().textContent = value;
-      }
-      count.textContent = `(${completed})`;
-      details.hidden = false;
-    }
     const progress = `${completed} of ${report.plannedRuns} runs`;
-    status.textContent = report.error ? `${progress} saved. ${report.error}` : `${progress} saved`;
-    setSingleRunning(card, card.singleRunning ?? false);
+    status.textContent = report.error ? `${progress} saved. ${report.error}` :
+      report.status === "ready" ? "Ready" : `${progress} saved`;
+    if (report.backend) status.textContent += ` · ${report.backend}`;
+    updateTestControls(card);
     if (running) timer = setTimeout(refresh, 2000);
   }
 
@@ -455,7 +363,7 @@ function connectExperiment(card, onBatchStart) {
         status.textContent = error.message;
         batchRunning = false;
         card.batchRunning = false;
-        setSingleRunning(card, card.singleRunning ?? false);
+        updateTestControls(card);
         return;
       }
       status.textContent = "Experiment unavailable. Reconnecting…";
@@ -465,15 +373,15 @@ function connectExperiment(card, onBatchStart) {
 
   refresh();
   return {
-    start(runs) {
+    start() {
       card.batchRunning = true;
-      setSingleRunning(card, card.singleRunning ?? false);
+      updateTestControls(card);
       awaitingPreview = true;
-      status.textContent = `Starting ${runs} runs…`;
+      status.textContent = `Starting ${validationRunCount} runs…`;
       refresh({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ runs }),
+        body: JSON.stringify({ runs: validationRunCount }),
       });
     },
     disconnect() {
@@ -481,4 +389,47 @@ function connectExperiment(card, onBatchStart) {
       clearTimeout(timer);
     },
   };
+}
+
+function drawNetwork(body, { inputs, layers }, card) {
+  const labels = { positionY: "Height", velocityY: "Velocity", gateDistance: "Distance",
+    gapOffset: "Gap offset", nextGapDelta: "Gap change" };
+  const sizes = [inputs.length, ...layers.map(layer => layer.length)];
+  const height = Math.max(130, Math.max(...sizes) * 19 + 6);
+  function element(tag, attrs, parent) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    parent?.append(node);
+    return node;
+  }
+  const svg = element("svg", { viewBox: `0 0 330 ${height}`, role: "img",
+    "aria-label": `${inputs.map(input => labels[input] ?? input).join(", ")} to flap. Layer sizes ${sizes.join(", ")}.` });
+  const nodes = sizes.map((size, column) => Array.from({length: size}, (_, row) => ({
+    x: 87 + column * 194 / layers.length,
+    y: height * (row + 0.5) / size,
+  })));
+  const peak = Math.max(0.001, ...layers.flatMap(layer => layer.flatMap(n => n.slice(1).map(Math.abs))));
+  layers.forEach((layer, col) => layer.forEach(([bias, ...weights], row) => {
+    const end = nodes[col + 1][row];
+    weights.forEach((weight, i) => {
+      const start = nodes[col][i];
+      const strength = Math.abs(weight) / peak;
+      const line = element("line", { x1: start.x, y1: start.y, x2: end.x, y2: end.y,
+        stroke: weight < 0 ? "#55447f" : "#d36a1a", "stroke-width": 0.65 + 3 * strength,
+        opacity: 0.24 + 0.76 * strength }, svg);
+      element("title", {}, line).textContent = "Weight " + weight.toFixed(4);
+    });
+  }));
+  nodes.forEach((column, col) => column.forEach(({x, y}, row) => {
+    const output = col === layers.length;
+    const circle = element("circle", { cx: x, cy: y, r: 6, stroke: "#291d27",
+      "stroke-width": 2, fill: output ? "#ffad50" : "#fffaf1" }, svg);
+    if (col) element("title", {}, circle).textContent = "Bias " + layers[col-1][row][0].toFixed(4);
+    if (!col || output) element("text", { x: x + (output ? 12 : -12), y: y + 4,
+      "text-anchor": output ? "start" : "end", "font-size": 12, fill: "#291d27" }, svg)
+      .textContent = output ? "Flap" : labels[inputs[row]] ?? inputs[row];
+  }));
+  const legend = document.createElement("small");
+  legend.textContent = "Orange + · Purple − · Thicker lines mean stronger weights";
+  body.replaceChildren(`Generation ${card.generation} · Candidate ${card.candidate}`, svg, legend);
 }

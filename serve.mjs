@@ -1,3 +1,5 @@
+import { evaluate } from "./metal.mjs";
+import { registry, logTraining, logSingle } from "./registry.mjs";
 import { execFile, spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -19,6 +21,7 @@ const staticFiles = new Map([
   ["/", "index.html"],
   ["/index.html", "index.html"],
   ["/style.css", "style.css"],
+  ["/lab.mjs","lab.mjs"], ["/lab.css","lab.css"],
   ["/view.mjs", "view.mjs"],
   ["/flight.mjs", "flight.mjs"],
   ["/engine-cards.mjs", "engine-cards.mjs"],
@@ -188,8 +191,35 @@ const server = createServer(async (request, response) => {
 
   const { pathname, searchParams } = new URL(request.url, `http://${host}`);
   try {
+    if (request.method === "POST" && pathname === "/api/metal/training") {
+      const input = await readJsonRequest(request, 1024 * 1024);
+      try {
+        return json(response, 200, await evaluate(input.config, input.population));
+      } catch (error) {
+        console.warn("Metal training unavailable", error.message);
+        return json(response, 503, {error: "Use local CPU evaluation."});
+      }
+    }
+    if (request.method === "GET" && pathname === "/api/registry") {
+      return json(response,200,await registry(await listEngines()));
+    }
+    if (request.method === "GET" && pathname === "/api/report") {
+      const file = searchParams.get("file");
+      if (!file || !(await registry([])).rows.some(r=>r.file===file)) return json(response,404,{error:"Report unavailable"});
+      return json(response,200,JSON.parse(await readFile(new URL("./experiments/"+file,import.meta.url),"utf8")));
+    }
     if (request.method === "GET" && pathname === "/api/models") {
       return json(response, 200, await listEngines());
+    }
+
+    if (request.method === "GET" && pathname === "/api/models/network") {
+      const id = searchParams.get("id");
+      const engine = await findEngine(id);
+      const selection = engine && selectCandidate(engine, searchParams.get("generation"), searchParams.get("candidate"));
+      if (!selection) return json(response, 404, { error: "Unknown model selection." });
+      const { stdout } = await execute(python, [bridge, "--network", id,
+        String(selection.generation), String(selection.candidate)], { timeout: 5000 });
+      return json(response, 200, JSON.parse(stdout));
     }
 
     if (request.method === "GET" && pathname === "/api/models/training-state") {
@@ -206,6 +236,7 @@ const server = createServer(async (request, response) => {
       const input = await readJsonRequest(request, 80 * 1024 * 1024);
       try {
         const saved = await saveTrainedModel(input ?? {});
+        await logTraining(saved, input.model);
         return json(response, 201, await findEngine(saved.id) ?? saved);
       } catch (error) {
         if (error instanceof RangeError) return json(response, 400, { error: error.message });
@@ -267,6 +298,7 @@ const server = createServer(async (request, response) => {
       const streaming = searchParams.get("stream") === "1";
       if (streaming) openStream(response);
       try {
+        const startedAt = new Date().toISOString();
         const result = await runEngine(input.id, input.seed, {
           response,
           generation: selection?.generation,
@@ -275,6 +307,7 @@ const server = createServer(async (request, response) => {
           onActions: streaming ? actions => sendEvent(response, { type: "actions", actions }) : undefined,
         });
         if (streaming) {
+          await logSingle(input.id,selection,input.seed,result,startedAt);
           sendEvent(response, { type: "end" });
           return response.end();
         }

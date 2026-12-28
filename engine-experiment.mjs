@@ -1,3 +1,4 @@
+import { validationBatch } from "./metal.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { courseTarget, tickRate } from "./flight.mjs";
@@ -89,6 +90,12 @@ export async function createEngineExperiment(id, runEngine, selection) {
     }
     await save(report);
 
+    const batch = await validationBatch(id, selection, report.modelSha256, seeds).catch(error => {
+      console.warn("Using Python evaluation", error.message);
+      return null;
+    });
+    const accelerated = batch?.filter(Boolean).length ?? 0;
+    report.backend = accelerated === seeds.length ? "Metal" : accelerated ? "Metal + CPU" : "CPU";
     let nextIndex = 0;
     let failure;
     let pendingSave = Promise.resolve();
@@ -96,7 +103,12 @@ export async function createEngineExperiment(id, runEngine, selection) {
       while (!failure && nextIndex < seeds.length) {
         const index = nextIndex++;
         const seed = seeds[index];
-        const result = await runEngine(id, seed, {
+        const gpu = batch?.[index];
+        if (gpu) live.publish({ type: "actions", index, actions: gpu.actions });
+        const result = gpu ? {
+          ticksSurvived: gpu.ticks, secondsSurvived: gpu.ticks / tickRate,
+          gatesCleared: gpu.gates, outcome: gpu.outcome,
+        } : await runEngine(id, seed, {
           generation,
           candidate,
           onActions: actions => live.publish({ type: "actions", index, actions }),

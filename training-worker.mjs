@@ -3,7 +3,7 @@ import { nextGapDelta } from "./training-inputs.mjs";
 
 const features = ["positionY", "velocityY", "gateDistance", "gapOffset", "nextGapDelta"];
 const populationSize = 21;
-const mutationLimit = 0.03;
+
 
 function seededRandom(seed) {
   let state = seed;
@@ -65,36 +65,72 @@ function startingWeights(config, random) {
   ]).flat());
 }
 
-function rankPopulation(config, seeds, population, generation) {
-  return population.map((weights, index) => {
-    const pilot = createPolicy(config, weights);
-    let total = 0;
-    for (const seed of seeds) total += runEpisode(pilot, seed, courseTarget).gatesCleared;
-    return { candidate: index + 1, generation, weights, mean: total / seeds.length };
-  }).sort((a, b) => b.mean - a.mean || a.candidate - b.candidate);
+function verifiedScore(result, pilot, seed) {
+  if (result && result.checks.every(([y,velocity,x,center,following,flap]) => {
+    const gates = [{x, center, width:52, top:center-48, bottom:center+48}, {center:following}];
+    return pilot({y, velocity, gates}) === Boolean(flap);
+  })) return result.gates;
+  return runEpisode(pilot,seed,courseTarget).gatesCleared;
 }
 
-function train(config, seeds, continuation) {
+async function rankPopulation(config, seeds, population, generation, backend) {
+  let batch;
+  if (backend.metal) {
+    try {
+      const response = await fetch("./api/metal/training", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({config,population}),
+      });
+      if (!response.ok) throw Error("Metal unavailable");
+      batch = await response.json();
+      if (batch.length !== population.length || batch.some(row=>row.length!==seeds.length))
+        throw Error("Unexpected batch size");
+    } catch {
+      batch = undefined;
+      backend.metal = false;
+    }
+  }
+  return population.map((weights, index) => {
+    const pilot = createPolicy(config, weights);
+    const scores = seeds.map((seed,i) => verifiedScore(batch?.[index][i],pilot,seed));
+    const mean = scores.reduce((sum,n)=>sum+n,0)/scores.length;
+    const finished = scores.filter(n=>n===courseTarget).length;
+    return { candidate: index + 1, generation, weights, mean, finished, scores };
+  }).sort((a,b) => compare(config,a,b));
+}
+
+function compare(config,a,b) {
+  return (config.fitness === "finish" ? b.finished-a.finished : 0) || b.mean-a.mean || a.candidate-b.candidate;
+}
+
+async function train(config, seeds, continuation, backend = {metal:false}) {
   validate(config);
+  const mutationLimit = config.mutation ?? 0.03;
+  if(!Number.isFinite(mutationLimit) || mutationLimit<0 || mutationLimit>2) throw new Error("Invalid mutation range.");
   const startGeneration = continuation?.startGeneration ?? 0;
   const finalGeneration = startGeneration + config.generations;
   const random = seededRandom(continuation?.rngState ?? ((config.seed + startGeneration) >>> 0));
   const start = continuation ? null : startingWeights(config, random.next);
   let parents = continuation
-    ? rankPopulation(config, seeds, continuation.population, startGeneration).slice(0, 3)
+    ? (await rankPopulation(config, seeds, continuation.population, startGeneration, backend)).slice(0, 3)
     : [];
   let best;
   const history = [];
   for (let generation = startGeneration + 1; generation <= finalGeneration; generation++) {
     const population = Array.from({ length: populationSize }, (_, candidate) => {
       if (!continuation && generation === 1 && candidate === 0) return start;
+      if (config.elites && candidate === 0 && parents.length) return parents[0].weights;
       const parent = parents.length ? parents[Math.floor(candidate / 7) % parents.length].weights : start;
       return parent.map(value => value + (random.next() * 2 - 1) * mutationLimit);
     });
-    parents = rankPopulation(config, seeds, population, generation).slice(0, 3);
-    history.push({ winner: parents[0].candidate, population });
-    if (!best || parents[0].mean > best.mean) best = parents[0];
-    postMessage({ type: "progress", generation, mean: best.mean });
+    const ranked = await rankPopulation(config, seeds, population, generation, backend);
+    parents = ranked.slice(0,3);
+    history.push({ winner: parents[0].candidate, population, metrics:ranked.map(({weights,...metrics})=>metrics) });
+    // Keep the earliest checkpoint on a fitness tie.
+    const leader = parents[0];
+    const differentFinishes = best && config.fitness === "finish" && leader.finished !== best.finished;
+    if (!best || (differentFinishes ? leader.finished > best.finished : leader.mean > best.mean)) best = leader;
+    postMessage({ type: "progress", generation, mean: best.mean, backend:backend.metal?"Metal":"CPU" });
   }
   return { config, startGeneration, history, rngState: random.state(), ...best };
 }
@@ -103,8 +139,11 @@ self.onmessage = async ({ data }) => {
   try {
     const response = await fetch("./seeds/training.json");
     if (!response.ok) throw new Error("Could not load training courses.");
-    const trained = train(data.config, await response.json(), data.continuation);
-    postMessage({ type: "trained", ...trained });
+    const start = performance.now();
+    const backend = {metal:true};
+    const trained = await train(data.config, await response.json(), data.continuation, backend);
+    trained.backend = backend.metal ? "Metal" : "CPU";
+    postMessage({ type: "trained", durationMs:Math.round(performance.now()-start), ...trained });
   } catch (error) {
     postMessage({ type: "error", message: error.message });
   }

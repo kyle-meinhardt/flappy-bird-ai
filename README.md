@@ -2,31 +2,39 @@
 
 How small can a controller get and still fly an original glider through a procedural canyon? This experiment compares a hand rule, a linear classifier, and three small neural networks. All controllers choose between boosting and coasting at each simulation tick.
 
+## Flight Lab registry
+
+Start with Node.js 22.13+ (built-in SQLite) and Python 3. The Overview ranks completed, physics-verified batches on the same 100 validation seeds by completions, worst-decile average and mean. The progress chart collapses identical score and tick sequences. Dates fall back to file modification time for undated historical reports.
+
+In **Simulator**, choose a controller and use **Train**, **Test**, or **Results** beside the game. The fixed baseline offers Test and Results. Results starts on the selected candidate and lets you switch saved records. **All results** on the Overview searches the entire archive, including historical branches. **New experiment** creates a controller. The registry indexes JSON reports and saved model files locally. The SQLite file is a disposable index. Keep the original reports, Python models, and seed files together. The reconstructed opening report reruns the first two original linear populations on training seeds. The final-test list is never loaded by the dashboard.
+
+Open a result to compare by seed, select a heatmap cell, and replay the full course or last five seconds. Replay checks the final tick, outcome and score before displaying a run. Duplicate settings opens a fresh population with editable inputs, layers, seed, generation budget, mutation range, elite count and fitness. Historical selection methods and RNGs may differ. Continue starts at the model's last saved population or checkpoint. Finishes first breaks ties by average gates. Completed training saves per-generation candidate scores, configuration, provenance and a separate Python model with populations. Single simulator tests and validation batches are recorded separately. Notes stay in browser storage. Run `node --test *.test.mjs` to check physics and the registry.
+
 ## Watch the experiment
 
-From this folder, run `node serve.mjs` and open [Tiny Flight Lab](http://127.0.0.1:8017/). Select **Play**, then press Space or tap the playfield to flap. The number is the count of fully cleared gate pairs. A course ends after a collision or once you clear 1,000 gates. Enter a whole number from 0 to 4294967295 in **Course seed**, or open a link with `?seed=42` to select course 42. The game chooses a seed when opened without one and puts it in the URL. Every retry with that seed recreates the same course. Training and evaluation use the headless benchmark below.
+From this folder, run `node serve.mjs` and open [Tiny Flight Lab](http://127.0.0.1:8017/). Open **Simulator** and select **Play**, then press Space or tap the playfield to flap. The number is the count of fully cleared gate pairs. A course ends after a collision or once you clear 1,000 gates. Enter a whole number from 0 to 4294967295 in **Course seed**, or open a link with `?seed=42` to select course 42. The game chooses a seed when opened without one and puts it in the URL. Every retry with that seed recreates the same course. Training and evaluation use the headless benchmark below.
 
 ## Add a Python engine
 
 Save each engine as its own `.py` file directly in `models/`. Give it a top-level string, for example `MODEL_NAME = "My baseline"`, to name its tab. Its `choose_action(observation)` function receives the dictionary described below and returns `True` to flap or `False` to coast. Keep any standalone practice calls inside an `if __name__ == "__main__":` block so they only run when you invoke your file directly.
 
-The simulator looks for new engines automatically while the page is open. Set the course seed on the **Player** tab, then select an engine’s tab and choose **Test One Run**. The server starts a fresh Python process and streams its decisions to the game preview. Tests end at a collision or after 1,000 cleared gates. The Baseline’s **Single Run** tab shows the run score and the best completed single-run score. Human play has its own high score.
+The simulator looks for new engines automatically while the page is open. Test a controller on the 100 validation courses, or replay a saved course from Results. Human play has its own high score.
 
 Start the server with Node.js and Python 3 on your PATH. Tests run your local Python files, so put code you trust in `models/`. The server listens on the loopback address.
 
 ## Train a controller in the browser
 
-Open **Train** in the header, select the observations, and choose zero to three hidden layers with 1–16 neurons per layer. Zero hidden layers gives a linear controller. With gap offset selected, the starting policy reproduces the hand-written flap rule. Otherwise it starts from seeded random weights.
+Open **New experiment** in the simulator sidebar, select the observations, and choose zero to three hidden layers with 1–16 neurons per layer. Zero hidden layers gives a linear controller. With gap offset selected, the starting policy reproduces the hand-written flap rule. Otherwise it starts from seeded random weights.
 
-**Train model** evaluates 21 candidates per generation on the 100 training courses. When training finishes, the simulator saves the highest-scoring checkpoint as a new Python file in `models/` and opens its tab in the header. Select **Train** inside a saved experiment to continue from its most recent saved population or checkpoint. Continued training saves a new experiment.
+**Train model** evaluates 21 candidates per generation on the 100 training courses. When training finishes, the simulator saves the highest-scoring checkpoint as a new Python file in `models/` and opens its sidebar entry. Select **Train** inside a saved experiment to continue from its most recent saved population or checkpoint. Continued training saves a new experiment.
 
 ## Test a controller
 
-In the experiment’s **Test** tab, select a generation and a candidate. Every saved generation and candidate is available, and each candidate dropdown defaults to its selected generation’s training winner. The continuation from Generation 20 follows the mean-gates branch. Single-run scores and batch reports are tracked separately for each candidate.
+In the experiment’s **Test** tab, select a generation and a candidate. Every saved generation and candidate is available, and each candidate dropdown defaults to its selected generation’s training winner. The continuation from Generation 20 follows the mean-gates branch. Validation reports are tracked separately for each candidate.
 
-Enter a **Number of runs** from 1 to 100, then select **Run tests**. One run uses the current course seed and the full-size preview. A batch uses the first requested courses from the fixed validation list and shows them in a live grid. Use the speed menu and **Pause** next to the test button to control playback. The server continues calculating and saving batch results while playback is paused.
+Select **Run 100 tests** to evaluate the controller on the full validation course list. The preview displays a synchronized flock projected onto common openings. The speed menu and **Pause** control playback while the server continues calculating and saving results.
 
-The batch panel shows the highest and lowest gate counts, average, median, and population standard deviation when the batch finishes. **Run details** includes each course seed, survival time, gates cleared, and outcome, along with the seed suite, model file, SHA-256 hashes, and course endpoint. Each new batch updates its own `*-test.json` report in `experiments/` and archives the previous report. Existing `*-100.json` reports are still readable.
+The Results tab shows the highest and lowest gate counts, average, median, and population standard deviation when the batch finishes. **Run details** includes each course seed, survival time, gates cleared, and outcome, along with the seed suite, model file, SHA-256 hashes, and course endpoint. Each new batch updates its own `*-test.json` report in `experiments/` and archives the previous report. Existing `*-100.json` reports are still readable.
 
 ## Course seed lists
 

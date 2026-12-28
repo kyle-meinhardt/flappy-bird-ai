@@ -15,41 +15,35 @@ body {
 
 main {
   --game-width: min(336px, calc((100svh - 108px) * 0.62));
-  --controls-width: 366px;
+  --navigation-width: 210px;
   --column-gap: 18px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--controls-width);
+  grid-template-columns: var(--navigation-width) var(--game-width) minmax(0, 1fr);
   align-items: start;
   gap: 18px var(--column-gap);
-  width: min(100%, calc(var(--game-width) + var(--controls-width) + var(--column-gap)));
+  width: 100%;
   margin-inline: auto;
 }
 
 .pilot-tabs {
-  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  border-bottom: 2px solid #291d27;
 }
 
 .pilot-tab-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
 }
 
 .pilot-tabs button {
-  flex: none;
-  white-space: nowrap;
-  padding: 6px 14px;
-  border-bottom: 0;
-  border-radius: 3px 3px 0 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
   background: #fffaf1;
-  box-shadow: none;
 }
 
 .pilot-tabs button:hover { background: #f7ecd9; }
@@ -58,6 +52,8 @@ main {
 .pilot-tabs button:focus-visible { outline-offset: -3px; }
 
 .game {
+  width: min(100%, var(--game-width));
+  justify-self: center;
   display: grid;
   justify-items: center;
   gap: 12px;
@@ -121,37 +117,16 @@ main {
   pointer-events: none;
 }
 
-main:has(.batch-preview:not([hidden])) {
-  --game-width: 760px;
-}
-
-.batch-preview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
-  align-content: start;
-  gap: 5px;
-  width: 100%;
-  max-height: min(72svh, 700px);
-  padding: 5px;
-  overflow: auto;
-  border: 3px solid #291d27;
-  border-radius: 3px;
-  background: #291d27;
-}
-
-.batch-game { position: relative; min-width: 0; background: #25234f; }
-.batch-game canvas { cursor: default; }
-.batch-game output {
+#flock-count {
   position: absolute;
-  top: 2px;
-  inset-inline: 2px;
-  color: #fff1cc;
-  font: 800 11px/1.2 ui-monospace, monospace;
-  text-align: center;
-  text-shadow: 1px 1px #201739, -1px -1px #201739;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #291d27;
+  font: 800 14px ui-monospace, monospace;
+  white-space: nowrap;
+  pointer-events: none;
 }
-.batch-game[data-state="queued"] canvas { opacity: 0.55; }
-.batch-game[data-state="ended"] canvas { opacity: 0.72; }
 
 .seed-field {
   display: grid;
@@ -236,7 +211,7 @@ button:hover { background: #f8d693; }
 button:active { transform: translateY(2px); box-shadow: none; }
 :focus-visible { outline: 2px solid #6758a0; outline-offset: 3px; }
 
-.experiment-overview summary {
+:is(.experiment-overview, .model-panels > details) > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -247,9 +222,9 @@ button:active { transform: translateY(2px); box-shadow: none; }
   font: 750 15px/1.25 ui-monospace, monospace;
 }
 
-.experiment-overview summary::-webkit-details-marker { display: none; }
+:is(.experiment-overview, .model-panels > details) > summary::-webkit-details-marker { display: none; }
 
-.experiment-overview summary::after {
+:is(.experiment-overview, .model-panels > details) > summary::after {
   content: "";
   flex: 0 0 7px;
   height: 7px;
@@ -258,7 +233,7 @@ button:active { transform: translateY(2px); box-shadow: none; }
   transform: translateY(-2px) rotate(45deg);
 }
 
-.experiment-overview[open] summary::after {
+:is(.experiment-overview, .model-panels > details)[open] > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
 
@@ -273,7 +248,7 @@ button:active { transform: translateY(2px); box-shadow: none; }
 .experiment-overview p + p { margin-top: 8px; }
 .experiment-overview p:last-child { padding-bottom: 14px; }
 
-.players, .engine-list {
+.players, .engine-list, .model-panels {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -326,7 +301,10 @@ button:active { transform: translateY(2px); box-shadow: none; }
 .training-status:not(:empty) { margin: 9px 0 0; }
 .continue-training .training-note { margin: 0 0 8px; }
 .continue-training .training-actions { margin-top: 10px; }
-#engines .player-card > .experiment-overview { border: 0; border-bottom: 1px solid #dfcdb7; box-shadow: none; }
+.model-controls > .player-details { padding-top: 0; }
+.network-body { padding: 0 14px 14px; font-size: 13px; color: #715344; }
+.network-body svg { display: block; width: min(100%, 560px); margin: 6px auto; }
+.network-body small { font-size: 12px; }
 
 #run-status, .player-status { margin: 0 0 9px; overflow-wrap: anywhere; }
 .player-details dl { margin: 0; }
@@ -398,9 +376,6 @@ button:active { transform: translateY(2px); box-shadow: none; }
 .engine-test-button { min-width: 0; padding-inline: 6px; overflow-wrap: anywhere; }
 .experiment-status { margin-top: 10px; }
 .experiment-results > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
-.experiment-results .experiment-metadata { margin: 8px 0 0; border-bottom: 1px solid #dfcdb7; }
-.experiment-metadata > div { flex-wrap: wrap; }
-.experiment-metadata dd { font-size: 12px; overflow-wrap: anywhere; }
 .experiment-table-scroll { overflow: auto; max-height: 17rem; margin-top: 8px; }
 .experiment-results table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .experiment-results th, .experiment-results td {
@@ -421,7 +396,16 @@ button:disabled { cursor: default; opacity: 0.65; }
 }
 #pause:hover { background: #faeedb; }
 
-@media (max-width: 740px) {
+@media (max-width: 960px) {
+  main {
+    grid-template-columns: var(--navigation-width) minmax(0, 1fr);
+  }
+
+  .pilot-tabs { grid-row: span 2; }
+}
+
+@media (max-width: 650px) {
+  .pilot-tabs { grid-row: auto; }
   .pilot-tabs, .pilot-tab-strip { gap: 6px; }
   .pilot-tabs button {
     padding-inline: 7px;
@@ -429,7 +413,6 @@ button:disabled { cursor: default; opacity: 0.65; }
   }
   main {
     grid-template-columns: minmax(0, 1fr);
-    width: min(100%, var(--controls-width), max(220px, var(--game-width)));
     gap: 16px;
   }
 }

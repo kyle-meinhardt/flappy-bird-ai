@@ -66,6 +66,10 @@ export function connectTraining(showSavedEngine) {
         // The server already saved the model.
       }
       showSavedEngine(engine);
+      if (model.config.duplicateOf) {
+        parent=undefined;
+        duplicate.hidden=true;
+      }
       active.status.textContent = `Saved Generation ${model.generation}, candidate ${model.candidate} · ${scoreFormat.format(model.mean)} average training gates`;
     } catch (error) {
       active.status.textContent = error.message;
@@ -108,7 +112,7 @@ export function connectTraining(showSavedEngine) {
       if (job !== active) return;
       if (data.type === "progress") {
         active.progress.value = data.generation - startGeneration;
-        active.status.textContent = `Generation ${data.generation} of ${lastGeneration} · Best average ${scoreFormat.format(data.mean)} gates`;
+        active.status.textContent = `${data.backend} · Generation ${data.generation} of ${lastGeneration} · Best average ${scoreFormat.format(data.mean)} gates`;
       } else if (data.type === "trained") {
         worker.terminate();
         active.worker = undefined;
@@ -142,6 +146,27 @@ export function connectTraining(showSavedEngine) {
     }
   }
 
+  const duplicate = document.getElementById("duplicate");
+  let parent;
+  duplicate.querySelector("button").addEventListener("click",()=>{
+    parent=undefined;
+    duplicate.hidden=true;
+    form.reset();
+    drawLayers();
+  });
+  document.addEventListener("lab-duplicate", ({detail})=>{
+    const {config,name,id}=detail;
+    parent=id;
+    duplicate.hidden=false;
+    duplicate.querySelector("span").textContent="New run from "+name+" settings · fresh population";
+    for(const box of form.querySelectorAll("[name=feature]")) box.checked=config.inputs.includes(box.value);
+    depth.value=config.layers.length;
+    drawLayers();
+    layers.querySelectorAll("input").forEach((input,i)=>input.value=config.layers[i]);
+    for(const key of ["seed","generations","fitness","mutation","elites","hypothesis"]){
+      form.elements[key].value=config[key]??({mutation:0.03,fitness:"mean",elites:0,hypothesis:""}[key]??"");
+    }
+  });
   depth.addEventListener("change", drawLayers);
   drawLayers();
   workspace.addEventListener("submit", event => {
@@ -169,6 +194,8 @@ export function connectTraining(showSavedEngine) {
       layers: fields.getAll("neurons").map(Number),
       generations,
       seed: Number(fields.get("seed")),
+      fitness: fields.get("fitness"), mutation:Number(fields.get("mutation")), elites:Number(fields.get("elites")),
+      hypothesis: fields.get("hypothesis"), duplicateOf:parent,
     });
   });
   workspace.addEventListener("click", event => {

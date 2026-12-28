@@ -9,6 +9,8 @@ export async function saveTrainedModel({ token, model } = {}) {
   const { config, generation, candidate, mean, weights, startGeneration = 0, population, history, rngState, sourceEngine } = model ?? {};
   const { inputs: features, layers, generations, seed } = config ?? {};
   const inRange = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  if ((config?.mutation!=null && (!Number.isFinite(config.mutation)||config.mutation<0||config.mutation>2)) ||
+      !["mean","finish"].includes(config?.fitness??"mean") || ![0,1].includes(config?.elites??0)) throw new RangeError("Invalid training options.");
   if (typeof token !== "string" || !uuidPattern.test(token) ||
       !Array.isArray(features) || !features.length || new Set(features).size !== features.length ||
       !features.every(feature => inputs.includes(feature)) ||
@@ -78,6 +80,7 @@ GENERATION_CANDIDATES = {${catalog}}
 INPUTS = ${JSON.stringify(features)}
 LAYERS = ${JSON.stringify(layers)}
 MUTATION_SEED = ${seed}
+TRAINING_OPTIONS = ${JSON.stringify({mutation:config.mutation??0.03,fitness:config.fitness??"mean",elites:config.elites??0})}
 GENERATIONS_TRAINED = ${trainedThrough}
 TRAINING_AVERAGE = ${mean}
 WEIGHTS = [

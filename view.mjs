@@ -1,11 +1,10 @@
 import { arena, courseTarget, createFlight, step, tickRate } from "./flight.mjs";
-import { createEngineCards, recordTest, setSingleRunning } from "./engine-cards.mjs";
+import { createEngineCards, updateTestControls } from "./engine-cards.mjs";
 import { connectTraining } from "./training-view.mjs";
 
 const canvas = document.getElementById("flight");
 const mainContext = canvas.getContext("2d");
-const playfield = canvas.parentElement;
-const batchPreview = document.getElementById("batch-preview");
+const flockCount = document.getElementById("flock-count");
 const controlsTemplate = document.getElementById("preview-controls");
 const progress = document.getElementById("progress");
 const seedInput = document.getElementById("seed");
@@ -74,7 +73,6 @@ function showPreview(seed) {
 }
 
 let flight = null;
-let engineRun = null;
 let batchRun = null;
 let selectedCard = null;
 let previewPaused = false;
@@ -126,7 +124,12 @@ function drawGate(context, x, y, gateWidth, height, lower) {
   context.restore();
 }
 
-function draw(state, context = mainContext) {
+function draw(state) {
+  drawCourse(state);
+  drawBird(state);
+}
+
+export function drawCourse(state, context = mainContext) {
   const { ticks } = state;
   context.drawImage(sky, 0, 0, width, floor);
   repeat(context, farRidge, 224, 590, 176, 72 + ticks * 0.31);
@@ -145,8 +148,11 @@ function draw(state, context = mainContext) {
   context.fillStyle = "#83ad71";
   context.fillRect(0, floor, width, 2);
 
+}
+
+export function drawBird(state, y = state.y, spread = 0, context = mainContext) {
   context.save();
-  context.translate(pilotX + hitbox / 2, state.y + hitbox / 2);
+  context.translate(pilotX + hitbox / 2 + spread, y + hitbox / 2);
   context.rotate(Math.trunc(state.pitch) * Math.PI / 180);
   context.drawImage(bird, -16, -10, 32, 21);
   context.restore();
@@ -155,11 +161,6 @@ function draw(state, context = mainContext) {
 function updateScores(cleared) {
   const score = String(cleared);
   if (isSelectedFlight() && progress.value !== score) progress.value = score;
-  if (engineRun) {
-    const runScore = engineRun.card.runScore;
-    if (runScore.textContent !== score) runScore.textContent = score;
-    return;
-  }
   if (runScore.textContent !== score) runScore.textContent = score;
   if (cleared > best) {
     best = cleared;
@@ -173,14 +174,15 @@ function updateScores(cleared) {
 }
 
 function isSelectedFlight() {
-  return flight && selectedCard === (engineRun?.card ?? null);
+  return flight && selectedCard === null;
 }
 
 function updatePreview() {
-  const showBatchGrid = batchRun !== null && batchRun.card === selectedCard;
-  batchPreview.hidden = !showBatchGrid;
-  playfield.hidden = showBatchGrid;
-  if (showBatchGrid) return;
+  flockCount.hidden = batchRun?.card !== selectedCard;
+  if (!flockCount.hidden) {
+    drawBatch(batchRun);
+    return;
+  }
   if (isSelectedFlight()) {
     draw(flight);
     progress.value = String(flight.cleared);
@@ -190,7 +192,7 @@ function updatePreview() {
 }
 
 function selectPilot(card) {
-  if (selectedCard === null && !engineRun && flight?.alive) {
+  if (selectedCard === null && flight?.alive) {
     paused = true;
     flapPending = false;
     updateRunControls();
@@ -209,12 +211,11 @@ function selectPilot(card) {
 }
 
 function updatePlaybackControls() {
-  const panel = (batchRun ?? engineRun)?.card.panel;
-  const watching = Boolean((engineRun && (flight?.alive || engineRun.loading)) ||
-    (batchRun && (!batchRun.done || batchRun.playing.size)));
+  const panel = batchRun?.card.panel;
+  const watching = Boolean(batchRun && (!batchRun.done || batchRun.playing.size));
   if (batchRun) {
     batchRun.card.previewRunning = watching;
-    setSingleRunning(batchRun.card, batchRun.card.singleRunning ?? false);
+    updateTestControls(batchRun.card);
   }
   for (const button of document.querySelectorAll(".preview-pause")) {
     const enabled = watching && panel?.contains(button);
@@ -242,8 +243,8 @@ function connectPlayback(panel) {
 
 function updateRunControls() {
   const active = flight?.alive === true;
-  const humanActive = active && !engineRun;
-  if (!engineRun && !batchRun) {
+  const humanActive = active;
+  if (!batchRun) {
     if (!flight) runStatus.textContent = "Ready";
     else if (active) runStatus.textContent = paused ? "Paused" : "Flying";
     else runStatus.textContent = flight.cleared === courseTarget ? courseComplete : "Run ended";
@@ -260,18 +261,10 @@ function stopEngine() {
   if (batchRun) {
     batchRun.request.abort();
     batchRun.card.previewRunning = false;
-    setSingleRunning(batchRun.card, batchRun.card.singleRunning ?? false);
+    updateTestControls(batchRun.card);
     batchRun = null;
   }
   previewPaused = false;
-  if (!engineRun) return;
-  engineRun.request.abort();
-  setSingleRunning(engineRun.card, false);
-  if (engineRun.loading || flight?.alive) {
-    engineRun.card.status.textContent = "Test stopped";
-    engineRun.card.runScore.textContent = engineRun.card.stats.last ?? "—";
-  }
-  engineRun = null;
 }
 
 function startFlight(seed) {
@@ -291,53 +284,6 @@ function play() {
   stopEngine();
   startFlight(seed);
   canvas.focus({ preventScroll: true });
-}
-
-async function testEngine(id, card) {
-  const seed = courseSeed;
-  if (!engineRun && flight?.alive) {
-    runStatus.textContent = "Run stopped";
-    runScoreLabel.textContent = "Last run";
-  }
-  stopEngine();
-  flight = null;
-  updatePreview();
-
-  const run = { card, seed, request: new AbortController(), loading: true, actions: "", done: false };
-  engineRun = run;
-  setSingleRunning(card, true);
-  card.status.textContent = "Preparing test…";
-  updateRunControls();
-  try {
-    const response = await fetch("./api/models/test?stream=1", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, seed, generation: card.generation, candidate: card.candidate }),
-      signal: run.request.signal,
-    });
-    await readStream(response, event => {
-      if (engineRun !== run) return;
-      if (event.type === "end") {
-        run.done = true;
-        return;
-      }
-      run.actions += event.actions;
-      if (run.loading) {
-        run.loading = false;
-        card.status.textContent = "Flying";
-        startFlight(seed);
-      }
-    });
-  } catch (error) {
-    if (engineRun !== run) return;
-    flight = null;
-    engineRun = null;
-    setSingleRunning(card, false);
-    card.runScore.textContent = card.stats.last ?? "—";
-    card.status.textContent = error.message;
-    updateRunControls();
-    updatePreview();
-  }
 }
 
 async function readStream(response, onEvent) {
@@ -363,25 +309,66 @@ async function readStream(response, onEvent) {
   }
 }
 
-function makeBatchGame(seed) {
-  const tile = document.createElement("div");
-  tile.className = "batch-game";
-  tile.dataset.state = "queued";
-  tile.title = `Course seed ${seed}`;
-  const mini = document.createElement("canvas");
-  mini.width = 72;
-  mini.height = 116;
-  mini.setAttribute("aria-label", `Course seed ${seed}`);
-  const score = document.createElement("output");
-  score.setAttribute("aria-label", `Gates cleared on seed ${seed}`);
-  score.textContent = "0";
-  tile.append(mini, score);
-  const context = mini.getContext("2d");
-  context.scale(mini.width / width, mini.height / canvas.height);
-  context.imageSmoothingEnabled = false;
-  const state = createFlight(seed);
-  draw(state, context);
-  return { tile, score, context, state, actions: "", done: false };
+// All courses scroll in lockstep. Keep visible openings stable when a
+// bird dies by borrowing only newly arriving gates from the next survivor.
+function advanceBatch(run, ticks) {
+  for (const game of run.playing) {
+    ticks = Math.min(ticks, game.actions.length - game.state.ticks);
+    if (!ticks) return;
+  }
+  for (let i = 0; i < ticks && run.playing.size; i++) {
+    const leader = run.playing.values().next().value.state;
+    const first = leader.gates[0];
+    for (const game of run.playing) {
+      const state = game.state;
+      step(state, game.actions[state.ticks] === "1");
+      if (!state.alive || state.cleared === courseTarget) run.playing.delete(game);
+    }
+    const scene = run.scene;
+    if (leader.gates[0] !== first) {
+      scene.gates.shift();
+      scene.gates.push({ ...leader.gates.at(-1) });
+    }
+    scene.gates.forEach((gate, index) => { gate.x = leader.gates[index].x; });
+    scene.ticks = leader.ticks;
+    scene.cleared = leader.cleared;
+  }
+}
+
+// Translate each bird into the displayed course's coordinates. Blend
+// between openings only in the clear space between collision zones.
+function projectedHeight(state, scene) {
+  let offset = 0;
+  const spacing = scene.gates[1].x - scene.gates[0].x;
+  for (const [index, gate] of scene.gates.entries()) {
+    const delta = gate.center - state.gates[index].center;
+    if (gate.x + gate.width < pilotX) {
+      offset = delta;
+      continue;
+    }
+    const blend = Math.max(0, 1 - Math.max(0, gate.x - pilotX - hitbox) /
+      (spacing - gate.width - hitbox));
+    offset += (delta - offset) * blend;
+    break;
+  }
+  return Math.max(0, Math.min(floor - hitbox, state.y + offset));
+}
+
+function drawBatch(run) {
+  if (run.card !== selectedCard) return;
+  drawCourse(run.scene);
+  progress.value = String(run.scene.cleared);
+  const count = run.playing.size;
+  const label = run.failed ? "Interrupted" : !run.games ? "Preparing…" :
+    run.scene.cleared === courseTarget ? "Course complete" :
+    !run.scene.ticks && run.ready < run.games.length ? `Preparing ${run.ready} / ${run.games.length}` :
+    `${count} / ${run.games.length} alive`;
+  if (flockCount.value !== label) flockCount.value = label;
+  mainContext.globalAlpha = count > 12 ? 0.45 : count > 1 ? 0.78 : 1;
+  for (const {state, spread} of run.playing) {
+    drawBird(state, projectedHeight(state, run.scene), count === 1 ? 0 : spread);
+  }
+  mainContext.globalAlpha = 1;
 }
 
 async function showBatch(startedAt, card) {
@@ -389,16 +376,15 @@ async function showBatch(startedAt, card) {
     card.pendingBatchPreview = startedAt;
     return;
   }
-  if (!engineRun && flight?.alive) {
+  if (flight?.alive) {
     runStatus.textContent = "Run stopped";
     runScoreLabel.textContent = "Last run";
   }
   stopEngine();
   flight = null;
   const status = card.panel.querySelector(".experiment-status");
-  const run = { card, request: new AbortController(), playing: new Set(), done: false };
+  const run = { card, request: new AbortController(), playing: new Set(), scene: createFlight(courseSeed), ready: 0, done: false };
   batchRun = run;
-  batchPreview.replaceChildren();
   updatePreview();
   elapsed = 0;
   lastTime = null;
@@ -413,25 +399,28 @@ async function showBatch(startedAt, card) {
     await readStream(response, event => {
       if (batchRun !== run) return;
       if (event.type === "courses") {
-        run.games = event.seeds.map(makeBatchGame);
-        batchPreview.replaceChildren(...run.games.map(game => game.tile));
+        run.scene = createFlight(event.seeds[0]);
+        run.games = event.seeds.map((seed, index) => ({
+          state: createFlight(seed), actions: "",
+          spread: 28 * ((index * 0.618034) % 1 - 0.5),
+        }));
+        run.playing = new Set(run.games);
+        drawBatch(run);
       } else if (event.type === "end") {
         run.done = true;
         updateRunControls();
-      } else {
+      } else if (event.type === "actions") {
         const game = run.games[event.index];
-        if (event.type === "actions") {
-          game.actions += event.actions;
-          run.playing.add(game);
-        } else {
-          game.done = true;
-        }
+        if (!game.actions.length) run.ready++;
+        game.actions += event.actions;
       }
     });
   } catch (error) {
     if (batchRun !== run) return;
     run.done = true;
+    run.failed = true;
     run.playing.clear();
+    drawBatch(run);
     status.textContent = error.message;
     updateRunControls();
   }
@@ -439,7 +428,7 @@ async function showBatch(startedAt, card) {
 
 function flap() {
   if (selectedCard) return;
-  if (batchRun || engineRun || !flight?.alive) play();
+  if (batchRun || !flight?.alive) play();
   else if (!paused) flapPending = true;
 }
 
@@ -451,51 +440,19 @@ function animate(time) {
     const ticks = Math.floor(elapsed / tickDuration);
     if (ticks) {
       elapsed -= ticks * tickDuration;
-      const wasPlaying = batchRun.playing.size > 0;
-      for (const game of batchRun.playing) {
-        const { state } = game;
-        const until = Math.min(state.ticks + ticks, game.actions.length);
-        if (state.ticks < until) {
-          game.tile.dataset.state = "playing";
-          while (state.ticks < until && state.alive && state.cleared < courseTarget) {
-            step(state, game.actions[state.ticks] === "1");
-          }
-          draw(state, game.context);
-          game.score.textContent = state.cleared;
-        }
-        if (!state.alive || state.cleared === courseTarget ||
-            (game.done && state.ticks === game.actions.length)) {
-          game.tile.dataset.state = "ended";
-          batchRun.playing.delete(game);
-        }
-      }
-      if (batchRun.done && wasPlaying && !batchRun.playing.size) {
-        updatePlaybackControls();
+      if (batchRun.playing.size) {
+        advanceBatch(batchRun, ticks);
+        drawBatch(batchRun);
+        if (!batchRun.playing.size) updatePlaybackControls();
       }
     }
-  } else if (flight?.alive && (engineRun ? !previewPaused : !paused)) {
-    elapsed += delta * (engineRun ? previewSpeed : 1);
+  } else if (flight?.alive && !paused) {
+    elapsed += delta;
     while (elapsed >= tickDuration && flight.alive) {
-      if (engineRun && flight.ticks >= engineRun.actions.length) {
-        elapsed %= tickDuration;
-        if (engineRun.done) {
-          flight.alive = false;
-          setSingleRunning(engineRun.card, false);
-          engineRun.card.status.textContent = "Test ended before the course finished.";
-        }
-        break;
-      }
-      const boost = engineRun ? engineRun.actions[flight.ticks] === "1" : flapPending;
-      step(flight, boost);
+      step(flight, flapPending);
       flapPending = false;
       elapsed -= tickDuration;
-      const completed = flight.cleared === courseTarget;
-      if (completed) flight.alive = false;
-      if (engineRun && !flight.alive) {
-        engineRun.card.status.textContent = completed ? courseComplete : "Run ended";
-        setSingleRunning(engineRun.card, false);
-        recordTest(engineRun.card, flight.cleared, engineRun.seed);
-      }
+      if (flight.cleared === courseTarget) flight.alive = false;
     }
     if (!flight.alive) updateRunControls();
     if (isSelectedFlight()) draw(flight);
@@ -508,7 +465,7 @@ seedInput.addEventListener("input", () => seedInput.setCustomValidity(""));
 seedInput.addEventListener("change", () => {
   const seed = readSeedInput();
   if (seed !== null && selectedCard === null) {
-    if (!engineRun && !batchRun) flight = null;
+    if (!batchRun) flight = null;
     updatePreview();
   }
 });
@@ -530,8 +487,8 @@ canvas.addEventListener("pointerdown", event => {
   flap();
 });
 document.addEventListener("keydown", event => {
-  if (selectedCard || event.code !== "Space" || event.ctrlKey || event.metaKey || event.altKey ||
-      event.target.closest?.("button, summary, input, select, #batch-preview")) return;
+  if (canvas.closest("main").hidden || selectedCard || event.code !== "Space" || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target.closest?.("button, summary, input, select")) return;
   event.preventDefault();
   if (!event.repeat) flap();
 });
@@ -544,6 +501,6 @@ const urlSeed = parseSeed(new URL(location.href).searchParams.get("seed"));
 const initialSeed = urlSeed ?? crypto.getRandomValues(new Uint32Array(1))[0];
 setSeed(initialSeed);
 showPreview(initialSeed);
-const showSavedEngine = createEngineCards(testEngine, showBatch, connectPlayback, selectPilot);
+const showSavedEngine = createEngineCards(showBatch, connectPlayback, selectPilot);
 connectTraining(showSavedEngine);
 requestAnimationFrame(animate);

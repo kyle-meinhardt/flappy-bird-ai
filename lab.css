@@ -1,0 +1,186 @@
+#lab-head,#lab { max-width:948px; margin:0 auto; }
+#lab-head,.between,.actions,.filters,#lab-head strong,nav,.legend,.pairs { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+#lab-head,.between,.pairs {justify-content:space-between}
+#lab-head {margin-bottom:20px}
+#lab-head strong {font:900 21px ui-monospace,monospace}
+#lab-head img {image-rendering:pixelated}
+#lab-head a {border:2px solid #291d27;box-shadow:0 2px #291d27;border-radius:3px;color:inherit;background:#fffaf1;padding:8px 16px;text-decoration:none;font:bold 14px ui-monospace,monospace}
+#lab-head a:hover,#lab-head a[aria-current] {background:#f1c27c}
+#lab {display:grid;gap:16px;font-size:14px;grid-template-columns:minmax(0,1fr)}
+#lab a {color:#523776;font-weight:650;text-decoration-thickness:1px;text-underline-offset:3px}
+#lab a:hover {color:#943d0c}
+#lab h1,#lab h2,#lab h3 {margin:0;font:800 18px/1.35 ui-monospace,monospace}
+#lab h1 {font-size:clamp(18px,3vw,23px)}
+#lab p,#lab small,.between span,#lab label {color:#705344;font-size:13px;line-height:1.5}
+#lab p {margin:7px 0 12px;overflow-wrap:anywhere}
+#lab p:last-child {margin-bottom:0}
+#lab p:empty {display:none}
+#lab small {display:block;font-weight:400}
+#lab .block,.goal {padding:18px 20px;min-width:0}
+.goal,.overview-grid,.analysis-grid {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}
+.goal {grid-template-columns:1fr auto;align-items:center;gap:8px}
+.goal strong {font:900 36px ui-monospace,monospace}
+#lab .goal small {display:inline;font-size:20px}
+.goal meter,.goal .between {grid-column:1/-1}
+.goal meter {width:100%;height:20px;border:2px solid #291d27;border-radius:2px;background:#f1e3ce;appearance:none}
+.goal meter::-webkit-meter-bar {background:#f1e3ce;border:0;height:100%;border-radius:0}
+.goal meter::-webkit-meter-optimum-value {background:repeating-linear-gradient(90deg,#83ad71 0 calc(5% - 2px),#639159 calc(5% - 2px) 5%)}
+.goal meter::-moz-meter-bar {background:#83ad71}
+.plot {display:block;width:100%;max-height:250px;margin:14px 0}
+.plot text {font:14px ui-monospace,monospace;fill:#614637}
+.legend {font-size:12px;gap:12px}
+.legend span:before {content:"";display:inline-block;width:17px;height:4px;vertical-align:middle;margin-right:5px;background:#625092}
+.legend span+span:before {background:#c15e15}
+.legend span+span+span:before {background:#669273}
+.numbers {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:14px 0}
+.numbers div {border-top:1px solid #dfcdb7;padding-top:8px}
+.numbers dt {font-size:13px;color:#715344}
+.numbers dd {margin:2px 0 0;font:800 21px ui-monospace,monospace}
+.scroll {overflow:auto}
+#lab table {width:100%;border-collapse:collapse;font-size:14px}
+#lab td,#lab th {text-align:right;padding:10px 6px;border-bottom:1px solid #dfcdb7;white-space:nowrap;font-variant-numeric:tabular-nums}
+#lab th {font:700 13px ui-monospace,monospace}
+#lab td:first-child,#lab th:first-child {text-align:left;padding-left:0}
+#lab tr:last-child td {border:none}
+#lab tbody tr:hover {background:#f8eddd}
+#lab button,#duplicate button {min-height:36px;min-width:0;padding:6px 10px;font-size:13px}
+#lab input,#lab select,.hypothesis input {border:2px solid #291d27;border-radius:3px;background:#fffaf1;color:inherit;min-width:0;padding:8px;font:14px ui-monospace,monospace}
+.hypothesis,.hypothesis input,#compare {display:block;width:100%;margin:6px 0 12px;font-size:13px}
+#duplicate {margin-bottom:12px;font-size:13px}
+.filters {margin:18px 0}
+.filters input {flex:1 1 220px}
+#lab summary {cursor:pointer;font-weight:650}
+#lab .actions + p + details, #lab p + details {margin-top:16px}
+#notes {width:100%;font:inherit;color:inherit;background:#fffaf1;border:2px solid #291d27;padding:10px;resize:vertical}
+#lab .actions button + button {background:#fffaf1}
+#lab .actions button:hover {background:#f8d693}
+#heat {display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#lab #heat button {aspect-ratio:1;min-height:0;width:100%;padding:0;border:1px solid #533e3b;box-shadow:none;font-size:11px}
+#heat button[aria-pressed=true],#heat button:hover {outline:2px solid #291d27;outline-offset:1px}
+#lab .heat-0 {background:#e98d76}
+#lab .heat-1 {background:#f2b875}
+#lab .heat-2 {background:#f6df92}
+#lab .heat-3 {background:#a6ca91}
+.pairs {margin-top:20px;border-top:1px solid #dfcdb7;padding-top:12px}
+#film {color:inherit;max-width:min(96vw,365px)}
+#film::backdrop {background:#21162299}
+#film canvas {width:auto;height:min(60svh,464px,123vw);margin:12px auto;border:2px solid #291d27;cursor:default}
+#film .actions {justify-content:center}
+@media(max-width:780px){
+  .analysis-grid,.overview-grid {grid-template-columns:minmax(0,1fr)}
+  #lab-head a {padding:7px 9px;font-size:13px}
+  #lab-head nav {gap:6px}
+  .goal {grid-template-columns:1fr}
+  #lab .block,.goal {padding:14px}
+  #heat {max-width:360px}
+}
+
+/* The same report moves between the active controller and the archive. */
+body:has(main:not([hidden])) #lab-head { max-width:none }
+main #lab { width:100%; max-width:none; min-width:0; gap:12px; margin:0 }
+.model-results { container-type:inline-size }
+main #heat { max-width:none }
+.model-controls .model-results {width:100%}
+main #lab .analysis-grid { grid-template-columns:minmax(0,1fr); gap:12px }
+main #lab .block { padding:12px; overflow-wrap:anywhere }
+main #lab h1, main #lab h2 { font-size:16px }
+main #lab .numbers { grid-template-columns:1fr 1fr; gap:6px; margin:8px 0 }
+main #lab .numbers div { display:block }
+main #lab .numbers dd { font-size:18px }
+main #lab .plot { margin:8px 0 }
+main #lab .plot text {font-size:20px}
+main #lab .filters {margin:10px 0}
+main #lab .filters input {flex-basis:100%}
+main #lab .filters select {flex:1}
+main #lab .actions {margin-top:10px}
+.model-results #lab .block {border:none; box-shadow:none; border-radius:0; border-top:1px solid #dfcdb7; padding:10px 0 0}
+.model-results #lab .block summary {margin:0}
+.record-picker select {display:block; width:100%;margin-top:4px}
+.record {display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #dfcdb7;padding:10px 0}
+.record b {white-space:nowrap;font:700 13px ui-monospace,monospace}
+#records {max-height:60svh;overflow:auto;padding-right:5px}
+.model-panels, #engine-workspace,.model-results {min-width:0}
+@media(min-width:961px) {
+  main:has(#lab:not([hidden])) .game, main:has(#lab:not([hidden])) .pilot-tabs {position:sticky;top:12px}
+}
+
+.survival-plot {display:block;width:100%;margin:8px 0;overflow:visible}
+.survival-plot text {font:11px ui-monospace,monospace;fill:#614637}
+#lab .analysis-grid .between b {font:700 13px ui-monospace,monospace;color:#523776}
+#lab .analysis-grid h2 {font-size:15px}
+#compare-panel label {display:flex;align-items:center;gap:8px;white-space:nowrap}
+#lab #compare {margin:0;flex:1;font-size:12px;min-width:0}
+#heat {margin:12px 0}
+#run-key {display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12px}
+#run-key span {display:flex;align-items:center;gap:6px}
+#run-key i {width:12px;height:12px;border:1px solid #533e3b;border-radius:2px}
+#run-key b {margin-left:auto;font-family:ui-monospace,monospace}
+#selected-course {border-top:1px solid #dfcdb7;margin-top:12px;padding-top:10px}
+
+@container (min-width: 620px) {
+  main #lab .numbers { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  main #lab .plot text { font-size:14px }
+}
+
+/* Simulator workspace */
+#lab-head {border-bottom:2px solid #291d27;padding-bottom:15px}
+#lab-head strong {font-size:clamp(21px,2vw,29px)}
+#lab-head img {width:1.65em;height:auto}
+@media(min-width:961px) {
+  body {padding:18px clamp(16px,2vw,36px)}
+  main {
+    --navigation-width:clamp(174px,16vw,230px);
+    --game-width:min(27vw,calc((100svh - 126px)*.62),440px);
+    --column-gap:clamp(12px,1.35vw,24px);
+  }
+}
+.pilot-tabs h2 {margin:0 0 5px;font:800 19px ui-monospace,monospace}
+.pilot-tabs,.pilot-tab-strip {gap:11px}
+.pilot-tabs button {padding-inline:6px;font-size:14px}
+#train-tab {margin-top:12px;position:relative}
+#train-tab::before {content:"";position:absolute;left:0;right:0;top:-13px;border-top:1px solid #bda993}
+.model-controls {min-width:0;--inset:clamp(13px,1.5vw,26px)}
+.model-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:var(--inset) var(--inset) 12px}
+.model-heading h1 {font:850 clamp(18px,1.6vw,26px)/1.2 ui-monospace,monospace;overflow-wrap:anywhere;margin:0}
+.checkpoint {display:block;margin-top:4px;color:#614637;font-size:14px}
+.checkpoint:empty {display:none}
+.model-controls > .player-details {padding-inline:var(--inset)}
+.engine-tabs {border-bottom:1px solid #291d27;margin-bottom:16px}
+.engine-tabs button {font-size:16px;border-bottom-width:3px}
+.model-advanced {margin:0 var(--inset) 14px}
+.model-controls:has(.model-results:not([hidden]) #lab:not([hidden]) .result-advanced) > .model-advanced {display:none}
+.model-advanced,.result-advanced {border-top:2px solid #291d27;padding-top:13px}
+.model-advanced summary,#lab .result-advanced > summary {cursor:pointer;font:750 15px ui-monospace,monospace}
+.model-advanced > details,.result-advanced[open] > :not(summary) {margin-top:12px}
+.model-advanced .experiment-overview {box-shadow:none;border:0}
+.model-network > summary {padding:10px 14px}
+
+/* Results */
+.result-score > div {display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-weight:600;font-size:clamp(15px,2.8cqi,19px)}
+.result-score strong {font:900 clamp(33px,7.2cqi,54px)/1.1 ui-monospace,monospace;letter-spacing:-.06em}
+.result-score progress {display:block;appearance:none;width:100%;height:18px;border:2px solid #291d27;border-radius:3px;margin:12px 0 16px;background:#f3e7d4}
+.result-score progress::-webkit-progress-bar {background:#f3e7d4}
+.result-score progress::-webkit-progress-value {background:#88b876}
+.result-score progress::-moz-progress-bar {background:#88b876}
+#lab .result-metrics {display:grid;grid-template-columns:repeat(3,1fr);margin:0}
+#lab .result-metrics > div {display:block;padding:0 4px}
+#lab .result-metrics > div + div {border-left:1px solid #bda993;padding-left:clamp(8px,3cqi,40px)}
+.result-metrics dt {font-size:clamp(12px,2.3cqi,15px);color:#593e36}
+.result-metrics dd {margin:2px 0 0;font:800 clamp(20px,4cqi,28px) ui-monospace,monospace}
+#lab .analysis-grid {border-top:2px solid #291d27;padding:16px 0 6px;margin-top:5px}
+#lab .analysis-grid h2 {font-size:17px;margin:0}
+#lab .course-grid {max-width:320px;width:100%}
+#lab #heat {gap:clamp(3px,.65cqi,6px)}
+#lab #heat button {border-radius:3px}
+#run-key {gap:5px 10px}
+#run-key span {gap:4px}
+#survival {margin-top:10px}
+.axis-title {font-size:13px;text-align:center}
+@container (min-width: 520px) {
+  main #lab .analysis-grid {grid-template-columns:minmax(212px,.85fr) minmax(0,1.15fr);gap:clamp(16px,4cqi,42px)}
+}
+@container (max-width: 420px) {
+  #lab .result-metrics dt {min-height:2.8em}
+  #compare-panel label {flex-wrap:wrap}
+  #lab #compare {flex-basis:100%}
+}

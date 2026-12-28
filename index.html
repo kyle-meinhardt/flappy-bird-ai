@@ -4,21 +4,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny Flight Lab</title>
 <link rel="stylesheet" href="style.css">
-<main>
-  <div id="pilot-tabs" class="pilot-tabs" role="tablist" aria-label="Player, experiments, and training">
+<link rel="stylesheet" href="lab.css">
+<header id="lab-head">
+  <strong><img src="./assets/swift.png" width="32" height="21" alt=""> Flight Lab</strong>
+  <nav aria-label="Flight Lab">
+    <a href="#overview">Overview</a><a href="#simulator">Simulator</a>
+  </nav>
+</header>
+<section id="lab" aria-label="Experiment results"></section>
+<main hidden>
+  <div id="pilot-tabs" class="pilot-tabs" role="tablist" aria-orientation="vertical" aria-label="Player, experiments, and training">
+    <h2 role="presentation">Experiments</h2>
     <div id="pilot-tab-strip" class="pilot-tab-strip" role="presentation">
       <button id="player-tab" type="button" role="tab" aria-selected="true" aria-controls="player-panel">Player</button>
     </div>
-    <button id="train-tab" type="button" role="tab" aria-selected="false" aria-controls="training-form" tabindex="-1">Train</button>
+    <button id="train-tab" type="button" role="tab" aria-selected="false" aria-controls="training-form" tabindex="-1">+ New experiment</button>
   </div>
   <section class="game" aria-label="Game">
     <div class="playfield">
       <canvas id="flight" width="288" height="464" tabindex="0"
         aria-label="Flight game. Press Space or tap to flap."></canvas>
       <output id="progress" aria-label="Levels cleared">0</output>
+      <output id="flock-count" hidden></output>
     </div>
-    <div id="batch-preview" class="batch-preview" role="region" aria-label="Batch game previews"
-      tabindex="0" hidden></div>
   </section>
   <aside class="players" aria-label="Information and controls">
     <details class="experiment-overview player-card" data-engine="human">
@@ -60,6 +68,10 @@
     <div id="engine-workspace">
       <form id="training-form" class="player-card player-details" role="tabpanel" aria-labelledby="train-tab" hidden>
         <h2>Train a controller</h2>
+        <div id="duplicate" hidden><span></span> <button type="button">Clear</button></div>
+        <label class="hypothesis">Experiment hypothesis
+          <input name="hypothesis" maxlength="200" placeholder="What are you changing and why?">
+        </label>
         <fieldset>
           <legend>Inputs</legend>
           <label><input type="checkbox" name="feature" value="positionY" checked> Bird height</label>
@@ -76,6 +88,15 @@
             <input name="generations" type="number" min="1" max="200" value="10" required>
           </label>
           <div id="training-layers"></div>
+          <label>Fitness
+            <select name="fitness"><option value="mean">Mean gates</option><option value="finish">Finishes first</option></select>
+          </label>
+          <label>Mutation ±
+            <input type="number" name="mutation" required min="0" max="2" step="any" value="0.03">
+          </label>
+          <label>Elites
+            <select name="elites"><option value="0">0</option><option value="1">1</option></select>
+          </label>
           <label>Mutation seed
             <input name="seed" type="number" min="0" max="4294967295" value="42" required>
           </label>
@@ -109,12 +130,18 @@
   <button class="preview-pause" type="button" disabled>Pause</button>
 </template>
 <template id="engine-card">
-  <section class="player-card" role="tabpanel" hidden>
+  <section class="model-panels" role="tabpanel" hidden>
+    <div class="player-card model-controls">
+      <header class="model-heading">
+        <div><h1></h1><span class="checkpoint"></span></div>
+      </header>
     <div class="player-details">
       <div class="engine-tabs" role="tablist" aria-label="Experiment mode" hidden>
         <button type="button" role="tab" aria-selected="false" tabindex="-1">Train</button>
         <button type="button" role="tab" aria-selected="true">Test</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1">Results</button>
       </div>
+      <div class="model-results" hidden></div>
       <div class="engine-testing">
         <div class="engine-selection" hidden>
           <div class="select-control">
@@ -127,54 +154,11 @@
           </div>
         </div>
         <form class="test-settings">
-          <div class="training-settings">
-            <label>Number of runs
-              <input name="runs" type="number" min="1" max="100" value="1" required>
-            </label>
-          </div>
           <div class="engine-actions">
-            <button class="engine-test-button test-engine" type="submit">Run tests</button>
+            <button class="engine-test-button test-engine" type="submit">Run 100 tests</button>
           </div>
         </form>
-        <div class="single-test">
-          <p class="player-status single-test-status" role="status">Ready</p>
-          <dl>
-            <div><dt>Run score</dt><dd class="single-run-score">—</dd></div>
-            <div><dt>High score</dt><dd class="single-high-score">—</dd></div>
-          </dl>
-        </div>
-        <div class="batch-experiment" hidden>
-          <p class="player-status statistics-scope">Gates cleared</p>
-          <dl>
-            <div><dt>Highest run</dt><dd data-stat="highest">—</dd></div>
-            <div><dt>Lowest run</dt><dd data-stat="lowest">—</dd></div>
-            <div><dt>Average</dt><dd data-stat="average">—</dd></div>
-            <div><dt>Median</dt><dd data-stat="median">—</dd></div>
-            <div><dt>Standard deviation</dt><dd data-stat="deviation">—</dd></div>
-            <div><dt>Courses completed</dt><dd data-stat="completions">—</dd></div>
-          </dl>
-          <p class="player-status experiment-status" role="status">Loading experiment…</p>
-          <details class="experiment-results" hidden>
-            <summary>Run details <span class="experiment-count"></span></summary>
-            <dl class="experiment-metadata" aria-label="Experiment metadata">
-              <div><dt>Seed suite</dt><dd data-metadata="suite"></dd></div>
-              <div><dt>Model file</dt><dd data-metadata="model"></dd></div>
-              <div class="generation-metadata" hidden><dt>Generation / candidate</dt><dd data-metadata="generation"></dd></div>
-              <div><dt>Model version (SHA-256)</dt><dd data-metadata="model-version"></dd></div>
-              <div><dt>Simulator version (SHA-256)</dt><dd data-metadata="simulator-version"></dd></div>
-              <div><dt>Course endpoint</dt><dd data-metadata="target"></dd></div>
-            </dl>
-            <div class="experiment-table-scroll" tabindex="0" aria-label="Experiment results table">
-              <table aria-label="Batch run details">
-                <thead>
-                  <tr><th scope="col">Run</th><th scope="col">Seed</th><th scope="col">Gates</th>
-                    <th scope="col">Ticks</th><th scope="col">Seconds</th><th scope="col">Outcome</th></tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </details>
-        </div>
+        <p class="player-status experiment-status" role="status">Loading experiment…</p>
       </div>
       <form class="continue-training" hidden>
         <h2>Continue training</h2>
@@ -195,7 +179,15 @@
         <p class="training-status player-status" role="status"></p>
       </form>
     </div>
+    <details class="model-advanced">
+      <summary>Advanced details</summary>
+      <details class="model-network">
+      <summary>Neural network</summary>
+        <div class="network-body"></div>
+      </details>
+    </details>
+    </div>
   </section>
 </template>
-<script type="module" src="view.mjs"></script>
+<script type="module" src="lab.mjs"></script>
 </html>

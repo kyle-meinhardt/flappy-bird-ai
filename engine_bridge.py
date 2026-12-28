@@ -43,6 +43,10 @@ def list_engines():
                             and value.value.strip()):
                         engine["name"] = value.value.strip()
                 value = statement.value
+                for name, field in (("INPUTS", "inputs"), ("LAYERS", "layers"), ("MUTATION_SEED", "seed"),
+                                    ("GENERATIONS_TRAINED", "originalGenerations")):
+                    if any(isinstance(t, ast.Name) and t.id == name for t in targets):
+                        engine[field] = ast.literal_eval(value)
                 if isinstance(value, ast.Constant) and type(value.value) is int:
                     for name, field in (("DEFAULT_GENERATION", "defaultGeneration"),
                                         ("WINNING_GENERATION", "winningGeneration"),
@@ -123,7 +127,7 @@ def training_state(filename):
                 weights[0], *(neuron[-1] for neuron in hidden),
             ])
     else:
-        config = {"inputs": model["INPUTS"], "layers": model["LAYERS"], "seed": model["MUTATION_SEED"]}
+        config = {**model.get("TRAINING_OPTIONS", {}), "inputs": model["INPUTS"], "layers": model["LAYERS"], "seed": model["MUTATION_SEED"]}
         if "FIRST_SAVED_GENERATION" in model:
             generation = model["GENERATIONS_TRAINED"]
             population = model["population_for_generation"](generation)
@@ -136,6 +140,43 @@ def training_state(filename):
         "config": config, "startGeneration": generation, "population": population,
         "rngState": model.get("MUTATION_STATE"),
     }))
+
+
+def network_state(filename, generation, candidate):
+    """Expose the selected policy as layers of bias-first neurons."""
+    with contextlib.redirect_stdout(sys.stderr):
+        model = runpy.run_path(str(engine_path(filename)))
+        policy = model["policy_for_generation"](int(generation), int(candidate))
+    inputs = model.get("INPUTS", ["positionY", "velocityY", "gateDistance", "gapOffset"])
+    options = getattr(policy, "keywords", {})
+    weights = options.get("parameters")
+    if weights is None:
+        source = getattr(policy, "__globals__", model)
+        layers = options.get("network", source.get("WEIGHTS"))
+    elif len(weights) == 5:
+        layers = [[weights]]
+    elif len(weights) == 25:
+        hidden = [weights[i:i + 5] for i in range(1, 25, 6)]
+        layers = [hidden, [[weights[0], *weights[6::6]]]]
+    else:
+        raise ValueError("Unsupported controller architecture.")
+    print(json.dumps({"inputs": inputs, "layers": layers}))
+
+
+def check_decisions(filename, generation, candidate):
+    with contextlib.redirect_stdout(sys.stderr):
+        model = runpy.run_path(str(engine_path(filename)))
+        policy = (model["choose_action"] if filename == "hand_rule.py" else
+                  model["policy_for_generation"](int(generation), int(candidate)))
+
+    def matches(row):
+        y, velocity, x, center, following, action = row
+        observation = {"positionY": (y - 190) / 200, "velocityY": velocity / 8,
+                       "gateDistance": (x - 80) / 288, "gapOffset": (y + 10 - center) / 48,
+                       "nextGapDelta": (following - center) / 48}
+        return policy(observation) == bool(action)
+
+    print(json.dumps([all(map(matches, checks)) for checks in json.load(sys.stdin)]))
 
 
 def run_engine(filename, generation=None, candidate=None):
@@ -160,7 +201,11 @@ if __name__ == "__main__":
         list_engines()
     else:
         try:
-            if len(sys.argv) == 3 and sys.argv[1] == "--training-state":
+            if len(sys.argv) == 5 and sys.argv[1] == "--check":
+                check_decisions(*sys.argv[2:])
+            elif len(sys.argv) == 5 and sys.argv[1] == "--network":
+                network_state(*sys.argv[2:])
+            elif len(sys.argv) == 3 and sys.argv[1] == "--training-state":
                 training_state(sys.argv[2])
             else:
                 run_engine(*sys.argv[1:])
