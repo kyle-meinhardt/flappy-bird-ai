@@ -68,6 +68,10 @@ The mean-gates winner at Generation 100 was **candidate 3**. It completed **66 o
 
 - **Model inputs and action.** Each Python model lives in its own file. Before each tick, it observes bird height, vertical velocity, distance to the current gate, and vertical offset from the gap center, then chooses flap or coast. It can read the gate before it appears onscreen.
 
+  ![Flight Lab gate measurements showing the bird hitbox, the gate’s leading edge, the top, center, and bottom of the gap, and where gate distance and gap offset are measured](gate-measurements.png)
+
+  The blue arrow measures horizontally from the left edge of the bird’s hitbox to the gate’s leading edge. The purple arrow measures vertically from the gap center to the center of the bird’s hitbox. The simulator divides these measurements by 288 and 48 respectively. In the example, the model receives `gateDistance = 0.375` and `gapOffset = -0.5`.
+
 - **Run record.** Each batch saves the course seed, fully cleared gates, survival time in ticks and seconds, and outcome. Run Details also shows the seed suite, model file and version, simulator version, and 1,000-gate endpoint. The baseline report lives at `experiments/baseline-100.json`.
 
 - **Seed split.** `seeds/training.json`, `seeds/validation.json`, and `seeds/final-test.json` each contain 100 distinct course seeds with no overlap. Use training courses to learn, the current **100 Runs** tab to compare revisions on Validation v1, and the reserved final-test courses after freezing the model.
