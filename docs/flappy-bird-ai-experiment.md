@@ -2,7 +2,7 @@
 
 ## Goal
 
-Clear 1,000 consecutive gates on each of 100 unseen courses.
+Clear 1,000 consecutive gates on each of 100 unseen courses. The three-neuron checkpoint reached **100/100 on Validation v1**. The reserved final test is the next independent benchmark.
 
 ## Experiments
 
@@ -50,6 +50,60 @@ The mean-gates winner at Generation 100 was **candidate 3**. It completed **66 o
 
 ![Runs reaching 1,000 gates on Validation v1. Hand-written baseline 0/100, Generation 100 66/100, Generation 200 55/100.](validation.svg)
 
+### Experiment 3 — Four-neuron controller
+
+We kept the linear policy’s four inputs and added one hidden layer of four neurons. Generation 200, candidate 14 cleared **67/100** Validation v1 courses and averaged **815.65 gates**. It became the common parent for the lookahead trials.
+
+### Experiment 4 — Why models failed on steep drops
+
+Three controllers failed on 21 of the same courses. A pathfinder completed all 21 under the simulator’s rules. All 63 recorded collisions occurred at the upper pipe on entry to a much lower gap. The bird was still rising when it left the previous gate. Adding an earlier flap and returning control to the original policy got the bird past the failing gate in 61 of the 63 replays.
+
+### Experiment 5 — Lookahead pilot
+
+We added a fifth input representing the height difference between the current and following gaps. Its four weights started at zero, so both branches began with the same flap decisions. Both started from four-neuron Generation 200, candidate 14. With mutation seed 2718, the four-input control finished **67/100** and the lookahead branch finished **74/100** on Validation v1.
+
+### Experiment 6 — Five paired lookahead trials
+
+Each pair repeated the pilot’s setup for 100 generations. Both branches used 21 candidates per generation, seven mutated copies of each of the three best parents, and no elites. Mutations were bounded by ±0.03, with matched changes to the 25 shared parameters. Each branch chose its best checkpoint by mean gates on the same 100 training courses. The table counts runs that reached 1,000 gates on the same 100 validation courses.
+
+| Mutation seed | Four-input control | Five-input lookahead | Difference |
+| ---: | ---: | ---: | ---: |
+| 2719 | 66 | 72 | +6 |
+| 2720 | 59 | 69 | +10 |
+| 2721 | 67 | 65 | -2 |
+| 2722 | 70 | 80 | +10 |
+| 2723 | 72 | 67 | -5 |
+| **Mean** | **66.8** | **70.6** | **+3.8** |
+
+Lookahead won three of five pairs and averaged 9.2 finishes on the 21 shared failure courses, compared with 4.2 for control. Its worst ten runs averaged 100.36 gates across the five pairs, compared with 133.36 for control. The results vary across mutation seeds, so five pairs provide limited evidence of a consistent advantage. [Per-course scores for all five pairs](lookahead-validation.csv)
+
+### Experiment 7 — Practice on steep transitions
+
+We trained a six-neuron controller on 5,896 three-gate windows sampled from training courses. The windows balanced steep drops, moderate drops, climbs, and ordinary transitions. The best checkpoint finished **71/100** full training courses and was screened out before validation.
+
+### Experiment 8 — Three neurons reach 100/100
+
+Repeated flaps lift the bird 5 pixels as the gate moves 2 pixels each tick. We used that **2.5-to-1 ratio** to design the slope of a flap threshold that depends on distance to the gate. After a hand-designed prototype cleared the training courses, we encoded its structure in a three-neuron network and evolved three thresholds from a different starting point.
+
+The network reads bird height, gate distance, and gap offset. Two neurons determine how far below the gap center the bird can drift before flapping. A third makes it flap near the floor. Evolution adjusted those three thresholds while the slope stayed fixed.
+
+We evaluated 21 candidates per generation for 30 generations using mutation seed 454. Each of the top three parents produced seven descendants, with no elites. Each threshold could change by up to 2 pixels per mutation. Fitness ranked 1,000-gate training finishes first, then mean training gates. The earliest checkpoint won a tie.
+
+| Generation | Best candidate | Training finishes | Mean training gates |
+| ---: | ---: | ---: | ---: |
+| 1 | 9 | 0 | 29.12 |
+| 2 | 5 | 0 | 44.40 |
+| 3 | 6 | 0 | 103.88 |
+| 4 | 2 | 100 | 1,000 |
+
+Generation 4, candidate 2 was frozen before validation and cleared **1,000 gates on all 100 Validation v1 courses**. In the following equivalent rule, `y` is the top of the bird’s hitbox, `x` is the gate’s leading edge minus the bird’s left edge, and `d` is the bird’s center minus the gap center. All three are in pixels.
+
+```python
+flap = (y >= 349) or (d >= 14 and d >= 2.5 * x - 25.5)
+```
+
+GPU and CPU agreed on every outcome and tick count, and the saved Python policy matched all 7,868,300 validation decisions. A separate check covered 277,380 reachable gate transitions under the current physics. The tightest pipe clearance was one pixel. [Winning checkpoint’s 100 validation runs](three-neuron-validation.csv)
+
 ## Simulator
 
 - **Mechanics.** Use Android v1.3 as documented by Flappy Bird Restored. The glider runs at 60 ticks per second, truncates vertical position each tick, and treats hitbox edge contact as a collision. [Reference](https://github.com/FlappyBirdRestored/flappybird-restored/tree/08e76fcd8d31c4ae1b55d696c097f95d94228436)
@@ -66,7 +120,7 @@ The mean-gates winner at Generation 100 was **candidate 3**. It completed **66 o
 
 ## Experiment design
 
-- **Model inputs and action.** Each Python model lives in its own file. Before each tick, it observes bird height, vertical velocity, distance to the current gate, and vertical offset from the gap center, then chooses flap or coast. It can read the gate before it appears onscreen.
+- **Model inputs and action.** Each Python model lives in its own file and chooses flap or coast once per tick. The original four inputs were bird height, vertical velocity, gate distance, and gap offset. Lookahead adds the height difference to the next gap. The three-neuron winner uses height, gate distance, and gap offset.
 
   ![Flight Lab gate measurements showing the bird hitbox, the gate’s leading edge, the top, center, and bottom of the gap, and where gate distance and gap offset are measured](gate-measurements.png)
 
@@ -74,7 +128,7 @@ The mean-gates winner at Generation 100 was **candidate 3**. It completed **66 o
 
 - **Run record.** Each batch saves the course seed, fully cleared gates, survival time in ticks and seconds, and outcome. Run Details also shows the seed suite, model file and version, simulator version, and 1,000-gate endpoint. The baseline report lives at `experiments/baseline-100.json`.
 
-- **Seed split.** `seeds/training.json`, `seeds/validation.json`, and `seeds/final-test.json` each contain 100 distinct course seeds with no overlap. Use training courses to learn, the current **100 Runs** tab to compare revisions on Validation v1, and the reserved final-test courses after freezing the model.
+- **Seed split.** `seeds/training.json`, `seeds/validation.json`, and `seeds/final-test.json` each contain 100 distinct course seeds with no overlap. Training used only the training list. Validation v1 compared checkpoints and informed follow-up experiments. The 100 reserved final-test courses are still unplayed.
 
 ## Training strategies
 
@@ -90,10 +144,4 @@ The mean-gates winner at Generation 100 was **candidate 3**. It completed **66 o
 
 ## Next steps
 
-1. Review the early crashes on Validation v1 for the strongest saved checkpoint before choosing a policy to freeze.
-
-2. Freeze the chosen candidate’s weights and preserve the course seeds and simulator version.
-
-3. Compare the frozen model and the baseline on the same 100 reserved final-test courses.
-
-Use the linear results to decide whether to try a larger model. Explore quantization once a trained reference model is available.
+Evaluate the frozen three-neuron checkpoint and hand-written baseline on the same 100 reserved final-test courses. Report those scores separately from Validation v1.
