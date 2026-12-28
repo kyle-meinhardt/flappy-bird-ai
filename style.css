@@ -82,11 +82,11 @@ button, select, input:not([type="range"], [type="checkbox"]), textarea,
   border: var(--line) solid var(--ink);
   border-radius: .38em;
   padding: .2em .58em;
-  background: #fff;
+  background: var(--paper);
   min-height: var(--control);
 }
 button, summary, select, input:is([type="range"],[type="checkbox"]) { cursor: pointer }
-button, #experiment-menu summary { line-height: 1.15; background-color: #fffcf5 }
+button, #experiment-menu summary { line-height: 1.15 }
 button, kbd { box-shadow: inset 0 -3px #ebdac7 }
 button:not(:disabled):hover, #experiment-menu summary:hover { background-color: #fff0b7 }
 button:not(:disabled):active { transform: translateY(2px); box-shadow: none }
@@ -98,10 +98,10 @@ input[type="range"] { padding: 0; margin: 0 }
 select {
   appearance: none;
   text-overflow: ellipsis;
-  background: #fffcf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23380d32' stroke-width='2.6' fill='none'/%3E%3C/svg%3E") no-repeat right .5em center / .85em auto;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23380d32' stroke-width='2.6' fill='none'/%3E%3C/svg%3E") no-repeat right .5em center / .85em auto;
   padding-right: 1.6em;
 }
-select option { color: var(--ink) }
+select option { color: var(--ink); background-color: var(--paper) }
 .select-control { display: block; position: relative; min-width: 0 }
 .select-control:has(.selection-preview) select { color: transparent }
 .selection-preview {
@@ -153,7 +153,7 @@ select:disabled + .selection-preview { opacity: .65 }
   font-size: clamp(18px, min(2vw, 3dvh), 36px);
   line-height: 1;
 }
-#lab-head strong, .flight-score, .result-score strong {
+#lab-head strong, .flight-score {
   --edge: .19em;
   font: 400 2em/1 var(--display);
   color: white;
@@ -301,7 +301,7 @@ canvas[tabindex="0"] { cursor: pointer }
 #player-panel dl > div { padding-inline: .55em }
 #player-panel dl .best { border-left: var(--line) solid var(--rule); padding-left: 3.2em; position: relative }
 #player-panel :is(#seed, #shuffle, #pause, kbd) { border-width: clamp(2px, .16em, 6px) }
-.best::before, .trained-result strong::before, .result-score > div > span::before {
+.best::before, .trained-result strong::before, .result-metrics .finished::before {
   content: "";
   display: inline-block;
   width: 1.8em;

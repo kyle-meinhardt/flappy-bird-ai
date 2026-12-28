@@ -53,42 +53,78 @@ function survival(record) {
 }
 
 function survivalPlot(values, total) {
-  const x = gate => 40 + 336 * gate / courseTarget;
-  const y = count => 136 - 116 * count / total;
+  // The viewBox matches the map's height, including the tick labels and caption.
+  const x = gate => 43 + 420 * gate / courseTarget;
+  const y = count => 168 - 154 * count / total;
   const ticks = [...new Set([0, Math.round(total / 2), total])];
-  let path = "M40 20";
-  for(let i=1;i<values.length;i++){
-    if(values[i]!==values[i-1])path+=" H"+x(i)+" V"+y(values[i]);
+  const finished = values.at(-1);
+  const endY = y(finished);
+  let path = "M43 14";
+  for (let i = 1; i < values.length; i++) {
+    if (values[i] !== values[i-1]) path += ` H${x(i)} V${y(values[i])}`;
   }
-  path+=" H376";
-  return `<svg class="survival-plot" viewBox="0 0 400 164" role="img" aria-label="Runs reaching each gate. ${values.at(-1)} of ${total} finished">
-    ${ticks.map(count=>`<path d="M40 ${y(count)}H376" class="guide"/><text x="32" y="${y(count)+5}" text-anchor="end">${count}</text>`).join("")}
-    ${[0,250,500,750,1000].map(gate=>`<path d="M${x(gate)} 20V136" class="guide"/>`).join("")}
-    <path d="${path} V136 H40 Z" fill="currentColor" opacity=".1"/>
-    <path d="${path}" stroke="currentColor" stroke-width="3" fill="none"/>
-    <circle cx="40" cy="20" r="5" fill="currentColor"/>
-    <circle cx="376" cy="${y(values.at(-1))}" r="5" fill="currentColor"/>
-    ${values.at(-1) === total ? "" : `<text x="376" y="${y(values.at(-1))-9}" text-anchor="middle" font-weight="bold">${values.at(-1)}</text>`}
-    ${[0,250,500,750,1000].map(gate=>`<text x="${x(gate)}" y="159" text-anchor="middle">${num(gate)}</text>`).join("")}
+  return `<svg class="survival-plot" viewBox="0 0 490 227" role="img" aria-label="Runs remaining by gates cleared. ${finished} of ${total} finished">
+    ${ticks.map(count => `<path d="M43 ${y(count)}H463" class="guide"/><text x="33" y="${y(count)+6}" text-anchor="end">${count}</text>`).join("")}
+    <path d="M43 14V168H463" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="${path} H463" stroke="currentColor" stroke-width="3" fill="none"/>
+    <circle cx="43" cy="14" r="5.5" fill="currentColor"/>
+    <circle cx="463" cy="${endY}" r="5.5" fill="currentColor"/>
+    <text class="finish-count" x="463" y="${endY < 28 ? endY+24 : endY-10}" text-anchor="middle">${finished}</text>
+    ${[0,250,500,750,courseTarget].map(gate => `<text x="${x(gate)}" y="192" text-anchor="middle">${num(gate)}</text>`).join("")}
+    <text x="253" y="224" text-anchor="middle">Gates cleared</text>
   </svg>`;
 }
 
-function renderRuns(r){
-  $("#survival").innerHTML=survivalPlot(survival(r),r.stats.n);
-  const counts = gateBands.map(()=>0);
+function connectRunKey(grid, counts) {
+  const key = $("#run-key");
+  key.innerHTML = `<div><b>Gates</b><b>Runs</b></div>` + gateBands.map((band, i) =>
+    `<div><i class="heat-${i}"></i>${band.label}<b>${counts[i]}</b></div>`).join("");
+
+  // Keep the tooltip out of hit testing, including when it covers other tiles.
+  grid.onpointerover = ({target, pointerType}) => {
+    if (target.dataset.i == null || pointerType === "touch") return;
+    key.hidden = false;
+    const x = target.offsetLeft + target.offsetWidth / 2;
+    const left = Math.max(0, Math.min(x - key.offsetWidth / 2, grid.clientWidth - key.offsetWidth));
+    const above = target.offsetTop + target.offsetHeight / 2 > grid.clientHeight / 2;
+    key.classList.toggle("above", above);
+    key.style.left = left + "px";
+    key.style.top = (target.offsetTop + (above ? -key.offsetHeight - 7 : target.offsetHeight + 7)) + "px";
+    key.style.setProperty("--tip", (x - left) + "px");
+  };
+  grid.onpointerout = grid.onpointercancel = () => { key.hidden = true; };
+}
+
+function renderRuns(r) {
+  $("#survival").innerHTML = survivalPlot(survival(r), r.stats.n);
+  const counts = gateBands.map(() => 0);
   for (const run of r.runs) counts[bandIndex(run.gates)]++;
-  $("#run-key").innerHTML = gateBands.map((band,i)=>
-    `<span><i class="heat-${i}"></i>${band.label}<b>${counts[i]}</b></span>`).join("");
-  const grid=$("#heat");
-  grid.innerHTML=r.runs.map((run,i)=>{
-    const label=`Run ${i+1} · Seed ${run.seed} · ${run.gates} gates`;
-    return `<button class="heat-${bandIndex(run.gates)}" title="${label}" aria-label="${label}" data-i="${i}"></button>`;
+  const grid = $("#heat");
+  grid.innerHTML = r.runs.map((run, i) => {
+    const band = bandIndex(run.gates);
+    const label = `Run ${i+1} · Seed ${run.seed} · ${run.gates} ${run.gates === 1 ? "gate" : "gates"} · ${gateBands[band].label}: ${counts[band]} ${counts[band] === 1 ? "run" : "runs"}`;
+    return `<button type="button" class="heat-${band}" aria-label="${esc(label)}" data-i="${i}" tabindex="${i ? -1 : 0}"></button>`;
   }).join("");
-  grid.onclick=e=>{if(e.target.dataset.i!=null)choose(r,Number(e.target.dataset.i));};
+  connectRunKey(grid, counts);
+  grid.onclick = e => { if (e.target.dataset.i != null) choose(r, Number(e.target.dataset.i)); };
+  // One Tab stop for the map keeps both footer actions within easy reach.
+  grid.onkeydown = e => {
+    const i = Number(e.target.dataset.i);
+    const next = {ArrowLeft:i-1, ArrowRight:i+1, ArrowUp:i-10, ArrowDown:i+10, Home:0, End:r.runs.length-1}[e.key];
+    if (next == null) return;
+    e.preventDefault();
+    grid.children[next]?.focus();
+  };
+  grid.onfocusin = e => {
+    grid.querySelector('[tabindex="0"]').tabIndex = -1;
+    e.target.tabIndex = 0;
+  };
 }
 function choose(r,i,preview=false){
   const run=r.runs[i];
-  for(const cell of document.querySelectorAll("#heat button")) cell.setAttribute("aria-pressed",cell.dataset.i===String(i));
+  for (const cell of document.querySelectorAll("#heat button")) {
+    cell.setAttribute("aria-pressed", !preview && Number(cell.dataset.i) === i);
+  }
   const short=preview||run.gates<courseTarget;
   if(sim.hidden)replay(r,run,short);
   else inlineReplay(r,i,short,preview);
@@ -271,25 +307,23 @@ function detail(record,inline=false){
     ${record.kind==="study"&&!record.available?"<p>Archived branch · Replay its saved weights.</p>":""}
     </section>`}
     ${related ? `<b>Saved batch · ${titleText(related)}</b>` : ""}
-    ${r.stats?`<section class="result-score">
-      <div><strong>${r.stats.finished}<span>/${r.stats.n}</span></strong><span>Runs reaching 1,000 gates<small>${r.full?"Validation v1":esc(tag(r))} · Saved result</small></span></div>
-      <progress value="${r.stats.finished}" max="${r.stats.n}" aria-label="Runs reaching 1,000 gates"></progress>
-      <dl class="result-metrics">
-        <div><dt>Average gates</dt><dd>${num(r.stats.mean)}</dd></div>
-        <div><dt>Worst run</dt><dd>${num(r.stats.min)}</dd></div>
-        <div><dt>Failed runs</dt><dd>${r.stats.n-r.stats.finished}</dd></div>
-      </dl>
-    </section>
+    ${r.stats?`<dl class="result-metrics">
+      <div class="finished"><dt>Finished</dt><dd>${r.stats.finished}<span>/${r.stats.n}</span></dd></div>
+      <div><dt>Avg gates</dt><dd>${num(r.stats.mean)}</dd></div>
+      <div><dt>Worst run</dt><dd>${num(r.stats.min)}</dd></div>
+      <div><dt>Failed</dt><dd>${r.stats.n-r.stats.finished}</dd></div>
+    </dl>
     <div class="analysis-grid">
       <section class="course-grid">
         <h2>Run map</h2>
-        <div id="heat" role="group" aria-label="Select a run to replay"></div>
+        <div class="run-map">
+          <div id="heat" role="group" aria-label="Select a run to replay. Use arrow keys to move between runs."></div>
+          <div id="run-key" aria-hidden="true" hidden></div>
+        </div>
       </section>
       <section class="curve">
-        <h2>Survival curve</h2>
+        <h2>Runs remaining</h2>
         <div id="survival"></div>
-        <div class="axis-title">Gates cleared</div>
-        <div id="run-key" aria-label="Gates cleared and run counts"></div>
       </section>
     </div>
     <p id="replay-status" role="status"></p>
@@ -440,15 +474,24 @@ function loadPublicCatalog(){
 function populateMenu(){
   for(const button of document.querySelectorAll("#pilot-tab-strip button")){
     const record=bestBatch(button.dataset.engine)??rows.find(x=>x.engine===button.dataset.engine);
-    button.dataset.score=record?.full?record.stats.finished+"/100":"—";
+    const average=record?.full?num(record.stats.mean):null;
+    button.dataset.score=average===null?"—":average+" avg";
     if(record)button.textContent=displayName(record);
     button.tabIndex=0;
-    button.setAttribute("aria-label",button.textContent+" · "+button.dataset.score);
+    button.setAttribute("aria-label",button.textContent+" · "+(average===null?"No full validation result":average+" average pipes cleared"));
     if(selectedCard?.id===button.dataset.engine)$("#experiment-name").textContent=button.textContent;
   }
 }
 document.addEventListener("click",e=>{if(!menu.contains(e.target)||e.target.closest("a"))menu.open=false;});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus();}});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const key = $("#run-key");
+  if (key) key.hidden = true;
+  if (menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
 function changeView(hash){
   history.replaceState(null,"",hash);
   route();
@@ -535,7 +578,7 @@ async function route(){
     const token=decodeURIComponent((page==="experiments"?sub:key)??"");
     let record=rows.find(x=>x.id===token);
     const auto=page==="experiments"&&!sub;
-    const directMode=!publicArchive&&(sub==="test"||sub==="train");
+    const directMode=sub==="test"||(!publicArchive&&sub==="train");
     const engine=auto
       ? selectedCard?.tab?.dataset.engine ?? rows.filter(x=>x.full&&x.available&&x.engine).sort(order)[0]?.engine ?? $("#pilot-tab-strip button")?.dataset.engine
       : sub==="model"||directMode ? token : record?.engine;
