@@ -25,6 +25,7 @@ const staticFiles = new Map([
   ["/view.mjs", "view.mjs"],
   ["/flight.mjs", "flight.mjs"],
   ["/engine-cards.mjs", "engine-cards.mjs"],
+  ["/experiment-titles.mjs", "experiment-titles.mjs"],
   ["/training-view.mjs", "training-view.mjs"],
   ["/training-worker.mjs", "training-worker.mjs"],
   ["/training-inputs.mjs", "training-inputs.mjs"],

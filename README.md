@@ -2,6 +2,10 @@
 
 How small can a controller get and still fly an original glider through a procedural canyon? This experiment compares a hand rule, a linear classifier, and three small neural networks. All controllers choose between boosting and coasting at each simulation tick.
 
+The [public Flight Lab](https://meinhardts.com/projects/flappy-bird-ai/) includes the playable simulator, saved results, and checkpoint replays. Run the local server to train controllers and record new tests. The project is available under the [MIT License](LICENSE).
+
+To build the public version, run `node build-public.mjs <empty-output-directory>` with Node.js 22.13+ and Python 3. Serve the output as static files at the project path with a trailing slash. The export includes the saved reports and browser replay data.
+
 ## Flight Lab registry
 
 Start with Node.js 22.13+ (built-in SQLite) and Python 3. The Overview ranks completed, physics-verified batches on the same 100 validation seeds by completions, worst-decile average and mean. The progress chart collapses identical score and tick sequences. Dates fall back to file modification time for undated historical reports.

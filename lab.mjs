@@ -1,8 +1,12 @@
 import { catalogReady } from "./engine-cards.mjs";
+import { reportTitles } from "./experiment-titles.mjs";
 import { drawBird, drawCourse } from "./view.mjs";
 import { createFlight, step, controller, observe, courseTarget, tickRate } from "./flight.mjs";
+import { nextGapDelta } from "./training-inputs.mjs";
 
 const $ = s=>document.querySelector(s);
+const publicArchive = document.documentElement.hasAttribute("data-public-archive");
+const registryUrl = publicArchive ? "./archive/registry.json" : "./api/registry";
 const lab=$("#lab"), sim=$("main");
 const esc = s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const num=n=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:1});
@@ -11,7 +15,8 @@ const arch=r=>r.config?[r.config.inputs.length,...r.config.layers,1].join(" → 
 const tag=r=>r.kind==="single"?"Single":r.kind==="training"?"Training":r.full?"Validation":r.stats?"Archive":"Study";
 const score=r=>r.stats? r.stats.finished+" / "+r.stats.n:"—";
 const order=(a,b)=>b.stats.finished-a.stats.finished||b.stats.low-a.stats.low||b.stats.mean-a.stats.mean;
-const link=(r,text)=>`<a href="#simulator/results/${encodeURIComponent(r.id)}">${esc(text??title(r))}</a>`;
+const link=(r,text)=>`<a href="#simulator/results/${encodeURIComponent(r.id)}" title="${esc(reportTitles(r).full)}">${esc(text??reportTitles(r).short)}</a>`;
+const titleText=r=>`<span title="${esc(reportTitles(r).full)}">${esc(reportTitles(r).short)}</span>`;
 let rows=[],valid=[],registry,revision=0,filter="",category="all",replayId=0;
 function graph(series,max,labels,caption){
   const w=620,h=142,x=i=>38+i*568/Math.max(1,series[0].length-1),y=n=>h-124*n/max;
@@ -38,7 +43,7 @@ function overview(){
     ${graph([values,values.map(n=>peak=Math.max(peak,n))],100,values.map((n,i)=>"Result "+(i+1)),"Runs reaching 1,000 gates in archive order")}
     <div class="legend"><span>Result</span><span>Best so far</span></div>
     <p>Archive order uses report dates where available and file dates otherwise. Identical results appear once.</p></section>
-    <section class="player-card block"><h2>Leading checkpoint</h2><p>${esc(title(best))} · ${arch(best)}</p>
+    <section class="player-card block"><h2>Leading checkpoint</h2><p>${titleText(best)} · ${arch(best)}</p>
     ${metrics(best)}
     ${link(best,"Inspect failures →")}</section></div>
     <section class="player-card block"><div class="between"><h2>Leaderboard</h2><a href="#overview/results">All results →</a></div>
@@ -60,7 +65,11 @@ function archive(){
   <select id="category" aria-label="Filter records">${["all","Validation","Training","Single","Study","Archive"].map(c=>`<option value="${c}" ${category===c?"selected":""}>${c==="all"?"All records":c}</option>`).join("")}</select>
   <button id="refresh">Refresh</button></div><div id="records"></div></section>`;
   function list(){
-    const found=rows.filter(r=>(category==="all"||category===tag(r))&&[title(r),r.file,r.config?.hypothesis,r.engine].join(" ").toLowerCase().includes(filter.toLowerCase())).reverse();
+    const found=rows.filter(r=>{
+      const {short,full}=reportTitles(r);
+      return (category==="all"||category===tag(r))&&[short,full,title(r),r.file,r.config?.hypothesis,r.engine]
+        .join(" ").toLowerCase().includes(filter.toLowerCase());
+    }).reverse();
     $("#records").innerHTML=found.length?found.map(r=>`<div class="record"><div>${link(r)}<small>${tag(r)} · ${esc(r.date.slice(0,10))}</small></div><b>${score(r)}</b></div>`).join(""):"<p>No matching records.</p>";
   }
   $("#find").oninput=e=>{filter=e.target.value;list();};
@@ -179,8 +188,26 @@ async function replay(r,run,short){
         actions.push(flap);
         step(flight,flap);
       }
+    }else if(publicArchive){
+      if (!r.network) throw Error("This archived checkpoint does not have replay data.");
+      const response = await fetch("./archive/networks/" + encodeURIComponent(r.network));
+      if (!response.ok) throw Error("Could not load this archived checkpoint.");
+      const { inputs, layers } = await response.json();
+      while (flight.alive && flight.cleared < courseTarget) {
+        const observation = { ...observe(flight), nextGapDelta: nextGapDelta(flight) };
+        let values = inputs.map(input => observation[input]);
+        for (let i = 0; i < layers.length; i++) {
+          values = layers[i].map(([bias, ...weights]) => {
+            const sum = weights.reduce((total, weight, j) => total + weight * values[j], bias);
+            return i === layers.length - 1 ? sum : Math.tanh(sum);
+          });
+        }
+        const flap = values[0] > 0;
+        actions.push(flap);
+        step(flight, flap);
+      }
     }else{
-      const response=await fetch("/api/models/test",{method:"POST",headers:{"Content-Type":"application/json"},
+      const response=await fetch("./api/models/test",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({id:r.engine,seed:run.seed,generation:r.generation,candidate:r.candidate})});
       const data=await response.json();
       if(!response.ok) throw Error(data.error);
@@ -219,7 +246,7 @@ function runDetails(record) {
   const rate = record.tickRate ?? tickRate;
   return `<details class="block player-card experiment-results"><summary>Run details (${record.runs.length})</summary>
     <p>Seed suite · ${esc(record.seedSuite ?? (record.full ? "Validation v1" : "Unrecorded"))}<br>
-    Model · ${esc(record.engine ?? title(record))}<br>
+    Model · ${record.engine ? esc(record.engine) : titleText(record)}<br>
     ${record.generation == null ? "" : `Generation / candidate · ${record.generation} / ${record.candidate}<br>`}
     Model SHA-256 · ${esc(record.modelHash ?? "Unrecorded")}<br>
     Simulator SHA-256 · ${esc(record.simulator ?? "Unrecorded")}<br>
@@ -256,12 +283,12 @@ function detail(record,inline=false){
   const source=rows.find(x=>x.id===c?.duplicateOf)??rows.find(x=>x.engine&&x.engine===record.source);
   lab.innerHTML=`<a href="#overview/results">← All results</a>
     <section class="block player-card">
-    <div class="between"><h1>${esc(title(record))}</h1><span>${tag(record)} · ${esc(record.date.slice(0,10))}</span></div>
+    <div class="between"><h1>${titleText(record)}</h1><span>${tag(record)} · ${esc(record.date.slice(0,10))}</span></div>
     <p>${esc(c?.hypothesis|| (c?arch(record)+" · "+c.inputs.join(", "):"Flap when the gap offset exceeds 0.20."))}</p>
     ${record.name.includes("Reliability")?"<p>The archived reliability ranking is unavailable in this trainer.</p>":""}
-    <div class="actions">${record.available&&!inline?'<button id="test">Test model</button>':""}
-    ${record.available&&c&&!inline?'<button id="continue">Continue training</button>':""}
-    ${record.file?`<a download href="/api/report?file=${encodeURIComponent(record.file)}">Report JSON ↓</a>`:""}</div>
+    <div class="actions">${!publicArchive&&record.available&&!inline?'<button id="test">Test model</button>':""}
+    ${!publicArchive&&record.available&&c&&!inline?'<button id="continue">Continue training</button>':""}
+    ${record.file?`<a download href="${publicArchive ? "./archive/reports/" : "./api/report?file="}${encodeURIComponent(record.file)}">Report JSON ↓</a>`:""}</div>
     <p id="error" role="status"></p>
     ${record.reconstructed?"<p>Reconstructed from the original Python populations. Candidate 19 led G1 at 72.53 gates and candidate 3 led G2 at 75.31.</p>":""}
     ${record.kind==="study"&&!record.available?"<p>Archived branch · Replay its saved weights.</p>":""}
@@ -272,7 +299,7 @@ function detail(record,inline=false){
     <p>${esc(record.file??record.engine)}<br>Simulator · ${esc(record.simulator?.slice(0,12)??"Unverified")} · Git HEAD · ${esc(record.commit?.slice(0,9)??"Unavailable")}</p>
     ${record.durationMs?`<p>Training time · ${num(record.durationMs/1000)} s</p>`:""}
     </details></section>
-    ${related ? `<b>Saved batch · ${esc(title(related))}</b>` : ""}
+    ${related ? `<b>Saved batch · ${titleText(related)}</b>` : ""}
     ${r.stats?`<section class="result-score">
       <div><strong>${score(r)}</strong><span>Runs reaching 1,000 gates</span></div>
       <progress value="${r.stats.finished}" max="${r.stats.n}" aria-label="Runs reaching 1,000 gates"></progress>
@@ -297,7 +324,7 @@ function detail(record,inline=false){
     </div>
     <div id="selected-course" hidden aria-live="polite"></div>
     <div id="compare-panel">
-    ${r.full?`<label>Compare with<select id="compare"><option value="">Choose a validation result</option>${others.map(x=>`<option value="${esc(x.id)}">${esc(title(x))} · ${score(x)} · ${esc(x.date.slice(0,10))}</option>`).join("")}</select></label>`:""}
+    ${r.full?`<label>Compare with<select id="compare"><option value="">Choose a validation result</option>${others.map(x=>`<option value="${esc(x.id)}" title="${esc(reportTitles(x).full)}">${esc(reportTitles(x).short)} · ${score(x)} · ${esc(x.date.slice(0,10))}</option>`).join("")}</select></label>`:""}
     </div>
     <details class="block player-card"><summary>Summary statistics</summary>
       ${metrics(r)}<p>Median ${num(r.stats.median)} · Standard deviation ${num(r.stats.sd)} · High ${num(r.stats.max)}${r.trainingMean!=null?" · Training mean "+num(r.trainingMean):""}</p>
@@ -339,7 +366,11 @@ function detail(record,inline=false){
   $("#continue")?.addEventListener("click",()=>openModel(record,true));
   if(r.stats){
     comparison(r);
-    $("#compare")?.addEventListener("change",e=>comparison(r,others.find(x=>x.id===e.target.value)));
+    $("#compare")?.addEventListener("change",e=>{
+      const select=e.currentTarget;
+      select.title=select.selectedOptions[0].title;
+      comparison(r,others.find(x=>x.id===select.value));
+    });
   }
 }
 let switching=false;
@@ -386,7 +417,8 @@ function modelResults(card,requested){
   select.onchange=()=>{if(select.value) location.hash="simulator/results/"+encodeURIComponent(select.value);};
   if (fallback) {
     const notice = document.createElement("p");
-    notice.textContent = `G${card.generation} C${card.candidate} has no saved runs. Showing ${title(r)}.`;
+    notice.textContent = `G${card.generation} C${card.candidate} has no saved runs. Showing ${reportTitles(r).short}.`;
+    notice.title = reportTitles(r).full;
     picker.append(notice);
   }
   const advanced=lab.querySelector(".result-advanced");
@@ -447,7 +479,7 @@ async function route(){
   }
   lab.textContent="Reading experiment reports…";
   try{
-    const [response]=await Promise.all([fetch("/api/registry"),catalogReady]);
+    const [response]=await Promise.all([fetch(registryUrl),catalogReady]);
     if(!response.ok)throw Error("Could not load experiment reports.");
     const result=await response.json();
     if(rev!==revision)return;

@@ -501,6 +501,11 @@ const urlSeed = parseSeed(new URL(location.href).searchParams.get("seed"));
 const initialSeed = urlSeed ?? crypto.getRandomValues(new Uint32Array(1))[0];
 setSeed(initialSeed);
 showPreview(initialSeed);
-const showSavedEngine = createEngineCards(showBatch, connectPlayback, selectPilot);
-connectTraining(showSavedEngine);
+if (document.documentElement.hasAttribute("data-public-archive")) {
+  document.getElementById("train-tab").hidden = true;
+  document.getElementById("pilot-tabs").querySelector("h2").textContent = "Player";
+} else {
+  const showSavedEngine = createEngineCards(showBatch, connectPlayback, selectPilot);
+  connectTraining(showSavedEngine);
+}
 requestAnimationFrame(animate);

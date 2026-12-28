@@ -9,6 +9,7 @@
   <strong><img src="./assets/swift.png" width="32" height="21" alt=""> Flight Lab</strong>
   <nav aria-label="Flight Lab">
     <a href="#overview">Overview</a><a href="#simulator">Simulator</a>
+    <a href="https://github.com/kyle-meinhardt/flappy-bird-ai">Source</a>
   </nav>
 </header>
 <section id="lab" aria-label="Experiment results"></section>
@@ -34,16 +35,16 @@
       <p>Choose a course seed and press Play. Press Space or tap the game to flap. Each seed recreates the same course. A run ends at a collision or after 1,000 gates.</p>
     </details>
     <details class="experiment-overview player-card" data-engine="hand_rule.py" hidden>
-      <summary>Hand-written baseline</summary>
+      <summary>Description</summary>
       <p>The bird flaps when it falls more than 20% of the gap’s half-height below the center. This fixed rule is our starting point for comparing trained controllers.</p>
     </details>
     <details class="experiment-overview player-card" data-engine="linear.py" hidden>
-      <summary>Linear controller neuroevolution</summary>
+      <summary>Description</summary>
       <p>We evolved a fixed linear flap controller by mutating its four weights and bias over 200 generations.</p>
       <p>We started with a hand-written flap rule. We ranked 21 candidates by average gates cleared on 100 fixed training courses. Each of the top three produced seven mutated copies for the next generation. We tested selected winners on a separate set of 100 validation courses.</p>
     </details>
     <details class="experiment-overview player-card" data-engine="four_neurons.py" hidden>
-      <summary>Four-hidden-neuron controller neuroevolution</summary>
+      <summary>Description</summary>
       <p>We used neuroevolution to train a flap controller with the same four inputs and one hidden layer of four neurons. Its connections stayed fixed while mutations changed its 25 weights and biases.</p>
       <p>We first compared it with the linear controller using the same courses and evaluation budget, then extended the four-neuron run to 200 generations. On the same 100 validation courses, Generation 68 candidate 12 finished 62, the new training leader at Generation 142 finished 63, and Generation 200 candidate 14 finished 67.</p>
     </details>

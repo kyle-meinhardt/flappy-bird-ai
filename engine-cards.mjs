@@ -1,7 +1,7 @@
+import { engineTitles } from "./experiment-titles.mjs";
 
 const baselineId = "hand_rule.py";
 const neuroEvolutionId = "linear.py";
-const historicalLabels = new Map([[neuroEvolutionId, "Linear"], ["four_neurons.py", "Four neurons"]]);
 const engineTabOrder = new Map([baselineId, neuroEvolutionId, "four_neurons.py"]
   .map((id, index) => [id, index]));
 const experimentUrl = "./api/models/experiment";
@@ -145,12 +145,10 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
       overview.append(document.createElement("summary"), document.createElement("p"));
       const through = engine.trainedThrough ?? engine.generations?.at(-1)?.generation;
       overview.querySelector("p").textContent = through
-        ? `${engine.name} evolved through generation ${through}. Select a generation and candidate to inspect its connections or test it on a course.`
-        : engine.name;
+        ? `Evolved through generation ${through}. Select a generation and candidate to inspect its connections or test it on a course.`
+        : "Select a test to run this controller on a course.";
     }
-    const heading = overview.querySelector("summary");
-    if (heading.textContent) tab.title = heading.textContent;
-    heading.textContent = "Description";
+    overview.querySelector("summary").textContent = "Description";
     overview.hidden = false;
     overview.classList.remove("player-card");
     panel.querySelector(".model-advanced").append(overview);
@@ -229,7 +227,7 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
     tabStrip.insertBefore(tab, nextTab ?? null);
     panels.append(panel);
 
-    if (historicalLabels.has(engine.id) || engine.id.startsWith("trained_")) {
+    if ((engineTabOrder.has(engine.id) && engine.id !== baselineId) || engine.id.startsWith("trained_")) {
       const continuation = panel.querySelector(".continue-training");
       continuation.dataset.engine = engine.id;
     }
@@ -240,7 +238,6 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
 
   function ensureEngine(engine) {
     const card = cards.get(engine.id) ?? addEngine(engine);
-    const label = historicalLabels.get(engine.id) ?? engine.name.replace(/^Custom (?=\d)/, "");
     const source = card.panel.querySelector(".continuation-source");
     const result = card.panel.querySelector(".trained-result");
     if (result.hidden && Number.isFinite(engine.trainingAverage)) {
@@ -256,13 +253,11 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
       }
     }
     const heading = card.panel.querySelector(".model-heading h1");
-    const custom = engine.id.startsWith("trained_") && engine.inputs;
-    const name = custom ? `${engine.inputs.length} inputs · ${engine.layers.join(" × ") || "Linear"}` : label;
-    const display = custom ? `${name} · ${engine.id.slice(8,12)}` : name;
-    if (card.tab.textContent !== display) card.tab.textContent = display;
-    const title = engine.id === "four_neurons.py" ? "Four-neuron network" :
-      engine.id === neuroEvolutionId ? "Linear controller" : name;
-    if (heading.textContent !== title) heading.textContent = title;
+    const { short, full } = engineTitles(engine);
+    for (const element of [card.tab, heading]) {
+      if (element.textContent !== short) element.textContent = short;
+      if (element.title !== full) element.title = full;
+    }
     return card;
   }
 
