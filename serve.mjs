@@ -31,7 +31,11 @@ const staticFiles = new Map([
   ["/training-inputs.mjs", "training-inputs.mjs"],
   ["/seeds/training.json", "seeds/training.json"],
   ["/seeds/validation.json", "seeds/validation.json"],
-  ...["dusk", "far-ridge", "near-ridge", "swift", "planks", "earth"].map(name =>
+  ...["chick.svg", "day.svg", "peaks.svg", "pines.svg", "timber.svg", "brass.svg", "grass.svg",
+    "cloud.svg", "flask.svg", "gamepad.svg", "trophy.svg", "panel.svg", "tab.svg", "tab-active.svg",
+    "action.svg", "flight-block.woff2", "nunito-sans.woff2", "nunito-sans-OFL.txt"].map(file =>
+    [`/assets/${file}`, `assets/${file}`]),
+  ...["dusk", "far-ridge", "near-ridge", "swift", "planks", "earth", "flight-banner"].map(name =>
     [`/assets/${name}.png`, `assets/${name}.png`]),
 ]);
 const contentTypes = {
@@ -40,6 +44,9 @@ const contentTypes = {
   mjs: "text/javascript; charset=utf-8",
   json: "application/json; charset=utf-8",
   png: "image/png",
+  svg: "image/svg+xml",
+  woff2: "font/woff2",
+  txt: "text/plain; charset=utf-8",
 };
 
 async function listEngines() {

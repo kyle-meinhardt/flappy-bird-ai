@@ -5,7 +5,7 @@ import { connectTraining } from "./training-view.mjs";
 const canvas = document.getElementById("flight");
 const mainContext = canvas.getContext("2d");
 const flockCount = document.getElementById("flock-count");
-const controlsTemplate = document.getElementById("preview-controls");
+const batchControls = document.getElementById("batch-controls");
 const progress = document.getElementById("progress");
 const seedInput = document.getElementById("seed");
 const playButton = document.getElementById("play");
@@ -20,14 +20,20 @@ const courseComplete = `Course complete · ${courseTarget.toLocaleString("en-US"
 const maxSeed = 0xffffffff;
 const { width, floor, pilotX, hitbox } = arena;
 
-function loadImage(name) {
+async function loadImage(name) {
   const asset = new Image();
-  asset.src = new URL(`./assets/${name}.png`, import.meta.url).href;
-  return asset.decode().then(() => asset);
+  asset.src = new URL(`./assets/${name}.svg`, import.meta.url).href;
+  await asset.decode();
+  // Rasterize once at native pixel size, even when a live batch draws 100 birds.
+  const tile = document.createElement("canvas");
+  tile.width = asset.naturalWidth;
+  tile.height = asset.naturalHeight;
+  tile.getContext("2d").drawImage(asset, 0, 0);
+  return tile;
 }
 
-const [sky, farRidge, nearRidge, bird, planks, earth] = await Promise.all(
-  ["dusk", "far-ridge", "near-ridge", "swift", "planks", "earth"].map(loadImage),
+const [sky, farRidge, nearRidge, bird, planks, brass, grass] = await Promise.all(
+  ["day", "peaks", "pines", "chick", "timber", "brass", "grass"].map(loadImage),
 );
 
 mainContext.imageSmoothingEnabled = false;
@@ -63,12 +69,13 @@ function readSeedInput() {
 }
 
 function showPreview(seed) {
-  // Show the first three seeded openings together. Play starts at the normal opening distance.
+  // Frame the first two openings for the idle artwork only. Play creates a fresh state.
   const state = createFlight(seed);
-  state.y = 142;
-  const previewPositions = [-14, 153, 282];
-  state.gates.forEach((gate, index) => { gate.x = previewPositions[index]; });
-  draw(state);
+  const [first, second] = state.gates;
+  const offset = (first.x + second.x + second.width - width) / 2;
+  for (const gate of state.gates) gate.x -= Math.floor(offset);
+  drawCourse(state);
+  drawBird(state, floor / 2 - hitbox / 2, width / 2 - pilotX - hitbox / 2);
   progress.value = "0";
 }
 
@@ -104,23 +111,23 @@ function drawGate(context, x, y, gateWidth, height, lower) {
   context.rect(x, y, gateWidth, height);
   context.clip();
 
-  const rows = 72;
+  // Clip both the wood and its hardware to the exact collision rectangle.
+  const rows = planks.height;
   const seam = lower ? y : y + height;
   for (let tileY = lower ? seam : seam - Math.ceil(height / rows) * rows;
     tileY < y + height; tileY += rows) {
     context.drawImage(planks, x, tileY, gateWidth, rows);
   }
-  context.fillStyle = "#6f442d";
-  context.fillRect(x, y, 2, height);
-  context.fillRect(x + gateWidth - 3, y, 3, height);
-  context.fillStyle = "#ffc882";
-  context.fillRect(x + 2, y, 2, height);
-
-  const capY = lower ? y : y + height - 7;
-  context.fillStyle = "#815033";
-  context.fillRect(x, capY, gateWidth, 7);
-  context.fillStyle = "#e4a061";
-  context.fillRect(x + 2, capY + 2, gateWidth - 4, 3);
+  const capHeight = 10;
+  const capY = lower ? seam : seam - capHeight;
+  context.fillStyle = "#3c1031";
+  context.fillRect(x, capY, gateWidth, capHeight);
+  context.fillStyle = "#ec8324";
+  context.fillRect(x + 3, capY + 3, gateWidth - 6, 5);
+  context.fillStyle = "#ffbc3b";
+  context.fillRect(x + 5, capY + 3, gateWidth - 11, 3);
+  const bandY = lower ? capY + capHeight - 2 : capY + 2 - brass.height;
+  context.drawImage(brass, x, bandY, gateWidth, brass.height);
   context.restore();
 }
 
@@ -132,22 +139,15 @@ function draw(state) {
 export function drawCourse(state, context = mainContext) {
   const { ticks } = state;
   context.drawImage(sky, 0, 0, width, floor);
-  repeat(context, farRidge, 224, 590, 176, 72 + ticks * 0.31);
-  repeat(context, nearRidge, 299, 382, 101, 106 + ticks * 0.74);
+  repeat(context, farRidge, floor - 136, 480, 136, 35 + ticks * 0.31);
+  repeat(context, nearRidge, floor - 78, 308, 78, 86 + ticks * 0.74);
 
   for (const gate of state.gates) {
     drawGate(context, gate.x, 0, gate.width, gate.top, false);
     drawGate(context, gate.x, gate.bottom, gate.width, floor - gate.bottom, true);
   }
 
-  repeat(context, earth, floor + 7, earth.width, canvas.height - floor - 7, ticks * 2);
-  context.fillStyle = "#253f34";
-  context.fillRect(0, floor + 5, width, 2);
-  context.fillStyle = "#4e8f68";
-  context.fillRect(0, floor, width, 5);
-  context.fillStyle = "#83ad71";
-  context.fillRect(0, floor, width, 2);
-
+  repeat(context, grass, floor, grass.width, canvas.height - floor, ticks * 2);
 }
 
 export function drawBird(state, y = state.y, spread = 0, context = mainContext) {
@@ -177,7 +177,8 @@ function isSelectedFlight() {
   return flight && selectedCard === null;
 }
 
-function updatePreview() {
+export function updatePreview() {
+  if (document.getElementById("playback")) return;
   flockCount.hidden = batchRun?.card !== selectedCard;
   if (!flockCount.hidden) {
     drawBatch(batchRun);
@@ -198,6 +199,7 @@ function selectPilot(card) {
     updateRunControls();
   }
   selectedCard = card;
+  updatePlaybackControls();
   canvas.tabIndex = card ? -1 : 0;
   const previewLabel = card?.id === "train" ? "Flight preview. Select a saved experiment to test." : "Model flight preview";
   canvas.setAttribute("aria-label", card ? previewLabel : "Flight game. Press Space or tap to flap.");
@@ -217,42 +219,42 @@ function updatePlaybackControls() {
     batchRun.card.previewRunning = watching;
     updateTestControls(batchRun.card);
   }
-  for (const button of document.querySelectorAll(".preview-pause")) {
-    const enabled = watching && panel?.contains(button);
-    button.disabled = !enabled;
-    button.textContent = enabled && previewPaused ? "Resume" : "Pause";
-  }
+  batchControls.hidden = !watching || panel !== selectedCard?.panel;
+  const pause=batchControls.querySelector(".preview-pause");
+  pause.disabled=!watching;
+  pause.textContent=previewPaused?"Resume":"Pause";
 }
 
-function connectPlayback(panel) {
-  for (const row of panel.querySelectorAll(".engine-actions")) {
-    row.append(controlsTemplate.content.cloneNode(true));
-    const speed = row.querySelector(".preview-speed");
-    speed.value = String(previewSpeed);
-    speed.addEventListener("change", () => {
-      previewSpeed = Number(speed.value);
-      for (const menu of document.querySelectorAll(".preview-speed")) menu.value = speed.value;
-    });
-    row.querySelector(".preview-pause").addEventListener("click", () => {
-      previewPaused = !previewPaused;
-      lastTime = null;
-      updatePlaybackControls();
-    });
+batchControls.querySelector(".preview-speed").addEventListener("change",event=>{
+  previewSpeed=Number(event.target.value);
+});
+batchControls.querySelector(".preview-pause").addEventListener("click",()=>{
+  previewPaused=!previewPaused;
+  lastTime=null;
+  updatePlaybackControls();
+});
+
+export function endPreview(){
+  if(batchRun?.card===selectedCard){
+    stopEngine();
+    updatePlaybackControls();
+    updatePreview();
   }
 }
 
 function updateRunControls() {
   const active = flight?.alive === true;
   const humanActive = active;
-  if (!batchRun) {
-    if (!flight) runStatus.textContent = "Ready";
+  if (!batchRun || !selectedCard) {
+    if (!flight) runStatus.textContent = "Clear 1,000 gates in one flight.";
     else if (active) runStatus.textContent = paused ? "Paused" : "Flying";
     else runStatus.textContent = flight.cleared === courseTarget ? courseComplete : "Run ended";
     runScoreLabel.textContent = flight && !active ? "Last run" : "Run score";
   }
-  playButton.textContent = humanActive ? "Restart" : "Play";
+  playButton.textContent = humanActive ? "Restart" : flight ? "Fly again" : "Start flight";
   pauseButton.hidden = !humanActive;
   seedInput.disabled = humanActive;
+  document.getElementById("shuffle").disabled=humanActive;
   pauseButton.textContent = paused ? "Resume" : "Pause";
   updatePlaybackControls();
 }
@@ -355,7 +357,7 @@ function projectedHeight(state, scene) {
 }
 
 function drawBatch(run) {
-  if (run.card !== selectedCard) return;
+  if (run.card !== selectedCard || !document.getElementById("replay-bar").hidden) return;
   drawCourse(run.scene);
   progress.value = String(run.scene.cleared);
   const count = run.playing.size;
@@ -465,12 +467,19 @@ seedInput.addEventListener("input", () => seedInput.setCustomValidity(""));
 seedInput.addEventListener("change", () => {
   const seed = readSeedInput();
   if (seed !== null && selectedCard === null) {
-    if (!batchRun) flight = null;
+    if (!batchRun) { flight = null; runScore.textContent="0"; updateRunControls(); }
     updatePreview();
   }
 });
 seedInput.addEventListener("keydown", event => {
   if (event.key === "Enter") play();
+});
+document.getElementById("shuffle").addEventListener("click",()=>{
+  setSeed(crypto.getRandomValues(new Uint32Array(1))[0]);
+  flight=null;
+  runScore.textContent="0";
+  updateRunControls();
+  updatePreview();
 });
 playButton.addEventListener("click", play);
 pauseButton.addEventListener("click", () => {
@@ -501,11 +510,10 @@ const urlSeed = parseSeed(new URL(location.href).searchParams.get("seed"));
 const initialSeed = urlSeed ?? crypto.getRandomValues(new Uint32Array(1))[0];
 setSeed(initialSeed);
 showPreview(initialSeed);
+const showSavedEngine = createEngineCards(showBatch, selectPilot);
 if (document.documentElement.hasAttribute("data-public-archive")) {
   document.getElementById("train-tab").hidden = true;
-  document.getElementById("pilot-tabs").querySelector("h2").textContent = "Player";
 } else {
-  const showSavedEngine = createEngineCards(showBatch, connectPlayback, selectPilot);
   connectTraining(showSavedEngine);
 }
 requestAnimationFrame(animate);

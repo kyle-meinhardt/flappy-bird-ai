@@ -1,5 +1,6 @@
 import { engineTitles } from "./experiment-titles.mjs";
 
+const readOnly=document.documentElement.hasAttribute("data-public-archive");
 const baselineId = "hand_rule.py";
 const neuroEvolutionId = "linear.py";
 const engineTabOrder = new Map([baselineId, neuroEvolutionId, "four_neurons.py"]
@@ -12,7 +13,7 @@ const playerPanel = document.getElementById("player-panel");
 const tabStrip = document.getElementById("pilot-tab-strip");
 const trainTab = document.getElementById("train-tab");
 const experimentOverviews = document.querySelectorAll(".experiment-overview");
-const overviewContainer = playerPanel.parentElement;
+
 const listStatus = document.getElementById("engine-list-status");
 const template = document.getElementById("engine-card");
 
@@ -21,7 +22,7 @@ const statFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 export function updateTestControls(card) {
   card.button.disabled = card.batchRunning || !card.batchReady;
-  card.generationSelect.disabled = Boolean(card.batchRunning || card.previewRunning);
+  card.generationSelect.disabled = Boolean(card.batchRunning);
   card.candidateSelect.disabled = card.generationSelect.disabled;
 }
 
@@ -49,44 +50,91 @@ function setTabSelected(tab, panel, selected) {
   panel.hidden = !selected;
 }
 
+function setupContinuation(form, engine, id) {
+  form.dataset.engine = engine.id;
+  const start = engine.trainedThrough ?? engine.generations?.at(-1)?.generation;
+  const input = form.elements.generations;
+  input.id = "additional-generations-" + id;
+  form.querySelector(".additional label").htmlFor = input.id;
+  const range = form.querySelector(".generation-range");
+  range.htmlFor.add(input.id);
+  const minus = form.querySelector('[data-step="-1"]');
+  const plus = form.querySelector('[data-step="1"]');
+  if (start != null) {
+    form.querySelector(".continuation-source").textContent = `Resume from generation ${start}`;
+    form.querySelector(".continuation-source").title = engine.checkpointOnly
+      ? "Starts from the saved checkpoint." : "Starts from the saved population.";
+  }
+  function showRange() {
+    minus.disabled = input.valueAsNumber <= Number(input.min);
+    plus.disabled = input.valueAsNumber >= Number(input.max);
+    range.value = start != null && input.validity.valid
+      ? `Generation ${start} → ${Number(start) + input.valueAsNumber}` : "";
+  }
+  input.addEventListener("input", showRange);
+  for (const button of [minus, plus]) {
+    button.addEventListener("click", () => {
+      input.stepUp(Number(button.dataset.step));
+      showRange();
+    });
+  }
+  showRange();
+}
+
 function connectTabs(panel, id, card) {
   const tabList = panel.querySelector(".engine-tabs");
   const train = panel.querySelector(".continue-training");
-  if (!train.dataset.engine) tabList.firstElementChild.remove();
+  if (!train.dataset.engine) tabList.querySelector("[data-mode=train]").remove();
   const tabs = [...tabList.children];
-  const testing = panel.querySelector(".engine-testing");
   const results = panel.querySelector(".model-results");
-  const panes = train.dataset.engine ? [train,testing,results] : [testing,results];
+  if(readOnly){
+    panel.querySelector(".test-settings").hidden=true;
+    panel.querySelector(".experiment-status").hidden=true;
+  }
+  const panes = {
+    description: panel.querySelector(".model-description"),
+    train,
+    test: results,
+  };
 
-  function select(activeTab) {
-    tabs.forEach((tab, i) => setTabSelected(tab, panes[i], tab === activeTab));
+  function select(activeTab, opening=false) {
+    tabs.forEach(tab => setTabSelected(tab, panes[tab.dataset.mode], tab === activeTab));
+    if(activeTab.dataset.mode==="description"){
+      panes.description.querySelector("h2").textContent=card.tab.textContent;
+      if(!panel.hidden)document.querySelector(".players").scrollTop=0;
+      return;
+    }
     if (!panel.hidden) document.dispatchEvent(new CustomEvent("lab-mode", {
-      detail: {card, results:!results.hidden}
+      detail: {card, results:!results.hidden,opening}
     }));
   }
 
   tabs.forEach((tab, i) => {
     tab.id = `engine-tab-${id}-${i}`;
-    panes[i].id = `engine-pane-${id}-${i}`;
-    panes[i].setAttribute("role", "tabpanel");
-    panes[i].setAttribute("aria-labelledby", tab.id);
-    tab.setAttribute("aria-controls", panes[i].id);
+    const pane = panes[tab.dataset.mode];
+    pane.id = `engine-pane-${id}-${i}`;
+    pane.setAttribute("role", "tabpanel");
+    pane.setAttribute("aria-labelledby", tab.id);
+    tab.setAttribute("aria-controls", pane.id);
     tab.addEventListener("click", () => select(tab));
   });
   connectTabKeys(tabList, select);
-  card.showResults = () => select(tabs[panes.indexOf(results)]);
+  card.showResults = () => select(tabList.querySelector("[data-mode=test]"),true);
   card.showResults();
   tabList.hidden = false;
 }
 
 export let catalogReady;
-export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
+export function createEngineCards(onBatchStart, onSelect) {
   const cards = new Map();
   let selected = { id: "human", tab: playerTab, panel: playerPanel };
   const player = selected;
   const train = { id: "train", tab: trainTab, panel: document.getElementById("training-form") };
 
   function select(tab) {
+    document.getElementById("experiment-menu").open=false;
+    pilotTabs.hidden=tab===playerTab;
+    document.getElementById("experiment-name").textContent=tab===trainTab?"Experiments":tab.textContent;
     if (tab === selected.tab) {
       selected.showResults?.();
       return;
@@ -95,9 +143,7 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
     setTabSelected(selected.tab, selected.panel, false);
     setTabSelected(next.tab, next.panel, true);
     selected = next;
-    for (const overview of experimentOverviews) {
-      overview.hidden = overview.parentElement === overviewContainer && overview.dataset.engine !== selected.id;
-    }
+    trainTab.tabIndex=0;
     onSelect(selected === player ? null : selected);
     if (selected.showResults) {
       selected.showResults();
@@ -112,7 +158,14 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
     const tab = event.target.closest('[role="tab"]');
     if (tab) select(tab);
   });
-  connectTabKeys(pilotTabs, select);
+  tabStrip.addEventListener("keydown",event=>{
+    const buttons=[...tabStrip.querySelectorAll("button")];
+    const i=buttons.indexOf(event.target);
+    const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:buttons.length-1}[event.key];
+    if(i<0||next==null)return;
+    event.preventDefault();
+    buttons[(next+buttons.length)%buttons.length].focus();
+  });
 
   function addEngine(engine) {
     const panel = template.content.firstElementChild.cloneNode(true);
@@ -138,26 +191,26 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
       generationSelect,
       candidateSelect,
     };
-    const overview = [...experimentOverviews].find(item => item.dataset.engine === engine.id)
-      ?? document.createElement("details");
-    if (!overview.dataset.engine) {
-      overview.className = "experiment-overview player-card";
-      overview.append(document.createElement("summary"), document.createElement("p"));
-      const through = engine.trainedThrough ?? engine.generations?.at(-1)?.generation;
-      overview.querySelector("p").textContent = through
-        ? `Evolved through generation ${through}. Select a generation and candidate to inspect its connections or test it on a course.`
-        : "Select a test to run this controller on a course.";
+    const story=panel.querySelector(".model-story");
+    const overview=[...experimentOverviews].find(item=>item.dataset.engine===engine.id);
+    if(overview){
+      for(const paragraph of overview.querySelectorAll("p"))story.append(paragraph.cloneNode(true));
+    }else{
+      const through=engine.trainedThrough ?? engine.generations?.at(-1)?.generation;
+      const description=document.createElement("p");
+      description.textContent=through
+        ? `This controller evolved over ${through} ${through === 1 ? "generation" : "generations"}. It uses flight data to decide when to flap or coast.`
+        : "This controller decides whether to flap at each step of the flight.";
+      story.append(description);
     }
-    overview.querySelector("summary").textContent = "Description";
-    overview.hidden = false;
-    overview.classList.remove("player-card");
-    panel.querySelector(".model-advanced").append(overview);
-    const diagram = panel.querySelector(".model-network");
+    const trigger = panel.querySelector(".model-network");
+    const diagram = panel.querySelector(".network-viewer");
     const body = diagram.querySelector(".network-body");
     let revision = 0;
     async function refreshNetwork() {
       const request = ++revision;
       if (!diagram.open) return;
+      diagram.querySelector(".network-shape").textContent = "";
       if (engine.id === baselineId) {
         body.textContent = "Gap offset > 0.20 → flap. Otherwise coast. This fixed rule has no neural network.";
         return;
@@ -169,26 +222,45 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
       body.textContent = "Loading network…";
       try {
         const query = new URLSearchParams({ id: engine.id, generation: card.generation, candidate: card.candidate });
-        const response = await fetch("./api/models/network?" + query);
+        if(readOnly && card.archiveRecord?.weights){
+          const w=card.archiveRecord.weights;
+          const hidden=[];
+          for(let i=1;w.length>5 && i<w.length;i+=6)hidden.push(w.slice(i,i+5));
+          const layers=hidden.length?[hidden,[[w[0],...hidden.map((_,i)=>w[6+i*6])]]]:[[w]];
+          drawNetwork(body,{inputs:["positionY","velocityY","gateDistance","gapOffset"],layers});
+          return;
+        }
+        if(readOnly && !card.archiveRecord?.network){
+          body.textContent="This checkpoint has no archived network.";
+          return;
+        }
+        const response = await fetch(readOnly?"./archive/networks/"+encodeURIComponent(card.archiveRecord.network):"./api/models/network?" + query);
         if (!response.ok) throw new Error();
         const network = await response.json();
-        if (revision === request) drawNetwork(body, network, card);
+        if (revision === request) drawNetwork(body, network);
       } catch {
         if (revision === request) body.textContent = "Network unavailable for this candidate.";
       }
     }
-    diagram.addEventListener("toggle", refreshNetwork);
+    diagram.addEventListener("close", () => {
+      if (diagram.open) return;
+      revision++;
+      body.replaceChildren();
+    });
+    trigger.addEventListener("click", () => {
+      diagram.showModal();
+      refreshNetwork();
+    });
+    card.refreshNetwork=refreshNetwork;
     function loadSelection() {
       card.generation = generationSelect.value ? Number(generationSelect.value) : null;
       card.candidate = candidateSelect.value ? Number(candidateSelect.value) : null;
-      panel.querySelector(".checkpoint").textContent = card.generation == null
-        ? (card.id === baselineId ? "Handwritten flap rule" : "")
-        : `Generation ${card.generation} · Candidate ${card.candidate}`;
       refreshNetwork();
-      generationSelect.nextElementSibling.textContent = card.generation === null ? "" : `Generation ${card.generation}`;
-      candidateSelect.nextElementSibling.textContent = card.candidate === null ? "" : `Candidate ${card.candidate}`;
+      generationSelect.nextElementSibling.textContent = card.generation === null ? "" : String(card.generation);
+      candidateSelect.nextElementSibling.textContent = card.candidate === null ? "" : String(card.candidate);
       card.experiment?.disconnect();
-      card.experiment = connectExperiment(card, onBatchStart);
+      if(!readOnly)card.experiment = connectExperiment(card, onBatchStart);
+      if(!panel.hidden)document.dispatchEvent(new CustomEvent("lab-selection",{detail:card}));
     }
     const generations = engine.generations;
     if (generations?.length) {
@@ -227,37 +299,26 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
     tabStrip.insertBefore(tab, nextTab ?? null);
     panels.append(panel);
 
-    if ((engineTabOrder.has(engine.id) && engine.id !== baselineId) || engine.id.startsWith("trained_")) {
-      const continuation = panel.querySelector(".continue-training");
-      continuation.dataset.engine = engine.id;
+    if (!readOnly && ((engineTabOrder.has(engine.id) && engine.id !== baselineId) || engine.id.startsWith("trained_"))) {
+      setupContinuation(panel.querySelector(".continue-training"), engine, id);
     }
     connectTabs(panel, id, card);
-    connectPlayback(panel);
+    if(engine.id===baselineId)trigger.hidden=true;
     return card;
   }
 
   function ensureEngine(engine) {
     const card = cards.get(engine.id) ?? addEngine(engine);
-    const source = card.panel.querySelector(".continuation-source");
     const result = card.panel.querySelector(".trained-result");
     if (result.hidden && Number.isFinite(engine.trainingAverage)) {
-      result.textContent = `Best checkpoint · Generation ${engine.defaultGeneration} · ${statFormat.format(engine.trainingAverage)} average training gates`;
+      result.querySelector(".best-generation").textContent = engine.defaultGeneration;
+      result.querySelector(".best-average").textContent = statFormat.format(engine.trainingAverage);
       result.hidden = false;
     }
-    if (source.textContent === "" && source.closest("form").dataset.engine) {
-      const generation = engine.trainedThrough ?? engine.generations?.at(-1)?.generation;
-      if (generation != null) {
-        source.textContent = engine.checkpointOnly
-          ? `Starts from the saved Generation ${generation} checkpoint.`
-          : `Starts from the saved Generation ${generation} population.`;
-      }
-    }
-    const heading = card.panel.querySelector(".model-heading h1");
     const { short, full } = engineTitles(engine);
-    for (const element of [card.tab, heading]) {
-      if (element.textContent !== short) element.textContent = short;
-      if (element.title !== full) element.title = full;
-    }
+    card.tab.dataset.label=short;
+    if(!card.tab.textContent) card.tab.textContent=short;
+    card.tab.title=full;
     return card;
   }
 
@@ -280,11 +341,6 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
         }
         card.experiment.disconnect();
         card.tab.remove();
-        const overview = card.panel.querySelector(".experiment-overview");
-        if (overview?.dataset.engine) {
-          overview.hidden = true;
-          overviewContainer.prepend(overview);
-        }
         card.panel.remove();
         cards.delete(id);
       }
@@ -297,7 +353,11 @@ export function createEngineCards(onBatchStart, connectPlayback, onSelect) {
     }
   }
 
-  catalogReady=refresh();
+  if(readOnly){
+    document.addEventListener("lab-catalog",({detail:engines})=>{
+      for(const engine of engines)ensureEngine(engine);
+    });
+  }else catalogReady=refresh();
   return engine => {
     catalogRevision++;
     select(ensureEngine(engine).tab);
@@ -317,14 +377,13 @@ function connectExperiment(card, onBatchStart) {
   let requestNumber = 0;
   card.batchReady = false;
   updateTestControls(card);
+  status.hidden=false;
   status.textContent = "Loading experiment…";
   function render(report) {
     const completed = report.runs.length;
     const running = report.status === "running";
     card.batchReady = true;
-    if (!running && batchRunning) {
-      document.dispatchEvent(new CustomEvent("lab-finished", { detail: card }));
-    }
+    const finished=!running && (batchRunning||awaitingPreview);
     batchRunning = running;
     card.batchRunning = running;
     const id = report.startedAt ?? "initial";
@@ -339,6 +398,8 @@ function connectExperiment(card, onBatchStart) {
     status.textContent = report.error ? `${progress} saved. ${report.error}` :
       report.status === "ready" ? "Ready" : `${progress} saved`;
     if (report.backend) status.textContent += ` · ${report.backend}`;
+    status.hidden=!running&&!report.error&&report.status!=="interrupted";
+    if(finished)document.dispatchEvent(new CustomEvent("lab-finished",{detail:card}));
     updateTestControls(card);
     if (running) timer = setTimeout(refresh, 2000);
   }
@@ -354,8 +415,10 @@ function connectExperiment(card, onBatchStart) {
     } catch (error) {
       if (request !== requestNumber) return;
       awaitingPreview = false;
+      status.hidden=false;
       if (options?.method === "POST") {
         status.textContent = error.message;
+        document.dispatchEvent(new CustomEvent("lab-finished",{detail:card}));
         batchRunning = false;
         card.batchRunning = false;
         updateTestControls(card);
@@ -369,7 +432,10 @@ function connectExperiment(card, onBatchStart) {
   refresh();
   return {
     start() {
+      if(card.batchRunning||!card.batchReady)return;
       card.batchRunning = true;
+      status.hidden=false;
+      document.dispatchEvent(new CustomEvent("lab-testing",{detail:card}));
       updateTestControls(card);
       awaitingPreview = true;
       status.textContent = `Starting ${validationRunCount} runs…`;
@@ -386,45 +452,262 @@ function connectExperiment(card, onBatchStart) {
   };
 }
 
-function drawNetwork(body, { inputs, layers }, card) {
-  const labels = { positionY: "Height", velocityY: "Velocity", gateDistance: "Distance",
-    gapOffset: "Gap offset", nextGapDelta: "Gap change" };
-  const sizes = [inputs.length, ...layers.map(layer => layer.length)];
-  const height = Math.max(130, Math.max(...sizes) * 19 + 6);
-  function element(tag, attrs, parent) {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-    parent?.append(node);
-    return node;
+const inputDefinitions = {
+  positionY: ["Height", "(bird center − 200) / 200", "Vertical position relative to the middle of the flight area. Positive means below center."],
+  velocityY: ["Velocity", "vertical speed / 8", "Negative means rising and positive means falling."],
+  gateDistance: ["Distance", "(gate left − bird left) / 288", "Distance to the leading edge of the current gate in screen widths."],
+  gapOffset: ["Gap offset", "(bird center − gap center) / 48", "Vertical offset from the opening’s center. A value of +1 is at the bottom edge."],
+  nextGapDelta: ["Gap change", "(next gap center − current gap center) / 48", "The shift to the following opening. Positive means lower. Zero if the next gate is unavailable."],
+};
+
+function networkElement(parent, tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function diagramElement(parent, tag, attributes, text) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function shortNumber(value) {
+  return Number(value.toPrecision(5));
+}
+
+function signedNumber(value) {
+  if (!value) return "0";
+  return (value < 0 ? "−" : "+") + shortNumber(Math.abs(value));
+}
+
+function subscript(index) {
+  return String(index).replace(/\d/g, digit => "₀₁₂₃₄₅₆₇₈₉"[digit]);
+}
+
+function equationFor(node, compact) {
+  if (node.input) return node.symbol + " = " + node.input[1];
+  const display = compact ? shortNumber : Number;
+  const rounded = compact && node.parameters.some(value => shortNumber(value) !== value);
+  const terms = [];
+  node.parameters.forEach((value, index) => {
+    if (compact && value === 0) return;
+    const sign = value < 0 ? (terms.length ? " − " : "−") : (terms.length ? " + " : "");
+    const variable = index ? " × " + node.sources[index - 1].name : "";
+    terms.push(sign + display(Math.abs(value)) + variable);
+  });
+  const sum = terms.join("") || "0";
+  return node.symbol + (rounded ? " ≈ " : " = ") + (node.output ? sum : "tanh(" + sum + ")");
+}
+
+function drawNetwork(body, { inputs, layers }, activeIndex) {
+  const shape = [inputs.length, ...layers.map(layer => layer.length)];
+  if (!inputs.length || !layers.length || shape.at(-1) !== 1 ||
+      layers.some((layer, i) => !layer.length || layer.some(row =>
+        row.length !== shape[i] + 1 || !row.every(Number.isFinite)))) {
+    throw new Error("Invalid network dimensions");
   }
-  const svg = element("svg", { viewBox: `0 0 330 ${height}`, role: "img",
-    "aria-label": `${inputs.map(input => labels[input] ?? input).join(", ")} to flap. Layer sizes ${sizes.join(", ")}.` });
-  const nodes = sizes.map((size, column) => Array.from({length: size}, (_, row) => ({
-    x: 87 + column * 194 / layers.length,
-    y: height * (row + 0.5) / size,
-  })));
-  const peak = Math.max(0.001, ...layers.flatMap(layer => layer.flatMap(n => n.slice(1).map(Math.abs))));
-  layers.forEach((layer, col) => layer.forEach(([bias, ...weights], row) => {
-    const end = nodes[col + 1][row];
-    weights.forEach((weight, i) => {
-      const start = nodes[col][i];
-      const strength = Math.abs(weight) / peak;
-      const line = element("line", { x1: start.x, y1: start.y, x2: end.x, y2: end.y,
-        stroke: weight < 0 ? "#55447f" : "#d36a1a", "stroke-width": 0.65 + 3 * strength,
-        opacity: 0.24 + 0.76 * strength }, svg);
-      element("title", {}, line).textContent = "Weight " + weight.toFixed(4);
+  const dialog = body.closest("dialog");
+  dialog.querySelector(".network-shape").textContent = shape.join(" → ");
+  body.replaceChildren();
+  dialog.scrollTop = 0;
+  const viewport = networkElement(body, "div", "network-scroll");
+  const compact = dialog.clientWidth > 0 && dialog.clientWidth < 750;
+  const left = compact ? 128 : 318;
+  const width = compact ? 256 + 308 * layers.length : Math.max(1536, 592 + 444 * layers.length);
+  const count = Math.max(3, ...shape);
+  const pitch = Math.max(132, 700 / count);
+  const radius = Math.min(76, Math.floor(pitch * 0.32));
+  const height = 138 + count * pitch;
+  const largeNodes = !compact && count === 3;
+  const spacing = (width - left - (compact ? 128 : 274)) / layers.length;
+  const svg = diagramElement(viewport, "svg", {
+    class: "network-diagram", viewBox: `0 0 ${width} ${height}`,
+    role: "group", "aria-label": "Select a neuron to inspect its connections and equation"
+  });
+  svg.style.minWidth = Math.round(width * (compact ? 0.34 : 0.46)) + "px";
+  const wires = diagramElement(svg, "g", {class: "network-wires", "aria-hidden": "true"});
+  const highlights = diagramElement(svg, "g", {"aria-hidden": "true"});
+  const nodes = [];
+  const edges = [];
+  shape.forEach((size, column) => {
+    const output = column === layers.length;
+    const x = left + column * spacing + (largeNodes && column > 0 && !output ? 6 : 0);
+    const title = column === 0 ? "Inputs" : output ? (compact ? "Score" : "Output") :
+      layers.length === 2 ? "Hidden layer" : "Hidden layer " + column;
+    diagramElement(svg, "text", {x, y: largeNodes ? 65 : 61, class: "layer-name"}, compact && column && !output ? (layers.length === 2 ? "Hidden" : "Hidden " + column) : title);
+    const layer = [];
+    for (let row = 0; row < size; row++) {
+      const input = column === 0 ? inputDefinitions[inputs[row]] ?? [inputs[row], inputs[row], "Simulator input"] : null;
+      const y = 72 + (count - size + 1) * pitch / 2 + row * pitch;
+      const index = subscript(row + 1);
+      const symbol = input ? "x" + index : output ? "y" :
+        "h" + (layers.length === 2 ? index : subscript(column) + "," + index);
+      const name = input ? input[0] : symbol;
+      const parameters = input ? [] : layers[column - 1][row];
+      const node = { x, y, symbol, input, name, parameters, output, sources: nodes[column - 1] };
+      layer.push(node);
+      const caption = input ? input[0] : output ? "Score" : title + ", neuron " + (row + 1);
+      const button = diagramElement(svg, "g", {
+        class: output ? "network-node output-node" : "network-node",
+        transform: `translate(${x} ${y})`, role: "button", tabindex: 0,
+        "aria-label": input ? caption : caption + ", bias " + parameters[0]
+      });
+      node.button = button;
+      // Make the space between each label and its circle part of the same target.
+      const side = compact ? radius + 12 : input ? 312 : output ? 260 : radius + 12;
+      diagramElement(button, "rect", {
+        x: input ? -side : -radius - 12, y: -radius - 8,
+        width: side + radius + 12, height: radius * 2 + 16, fill: "transparent"
+      });
+      diagramElement(button, "circle", {r: radius + (largeNodes ? 16 : 12), class: "node-ring"});
+      diagramElement(button, "circle", {r: radius, class: "node-disc"});
+      const fontSize = radius * (symbol.length > 3 ? 0.56 : 0.75);
+      const letter = diagramElement(button, "text", {
+        class: "node-symbol", y: fontSize * 0.22, "font-size": fontSize
+      }, symbol[0]);
+      if (!output) {
+        const suffix = input || layers.length === 2 ? row + 1 : column + "," + (row + 1);
+        diagramElement(letter, "tspan", {dy: fontSize * 0.18, "font-size": fontSize * 0.6}, suffix);
+      }
+      if (input || (output && !compact)) {
+        diagramElement(button, "text", {
+          class: "node-name", x: compact ? 0 : (radius + (largeNodes ? 26 : 22)) * (input ? -1 : 1),
+          y: compact ? radius + 34 : 11, "text-anchor": compact ? "middle" : input ? "end" : "start"
+        }, caption);
+      }
+      if (!input) {
+        const bias = diagramElement(button, "text", {
+          class: "node-bias", y: radius + (largeNodes ? 41 : 34), "font-size": compact || count > 5 ? 25 : 32
+        });
+        diagramElement(bias, "tspan", {}, "b");
+        bias.append(" = " + signedNumber(parameters[0]));
+        diagramElement(bias, "title", {}, "Bias " + parameters[0]);
+        node.sources.forEach((source, i) => {
+          const weight = parameters[i + 1];
+          const points = {x1: source.x, y1: source.y, x2: x, y2: y};
+          const wire = diagramElement(wires, "line", points);
+          edges.push({source, target: node, weight, points, wire});
+        });
+      }
+      button.addEventListener("click", () => select(node));
+      button.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          select(node);
+          return;
+        }
+        const direction = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[event.key];
+        if (!direction) return;
+        event.preventDefault();
+        const next = nodes[column + direction[0]];
+        if (!next) return;
+        const neighbor = next[Math.min(row + direction[1], next.length - 1)];
+        if (neighbor) {
+          neighbor.button.focus();
+          select(neighbor);
+        }
+      });
+    }
+    nodes.push(layer);
+  });
+
+  const footer = networkElement(body, "div", "network-footer");
+  const selectedEquation = networkElement(footer, "div", "selected-equation");
+  selectedEquation.setAttribute("aria-live", "polite");
+  const full = networkElement(footer, "details", "network-equations");
+  networkElement(full, "summary", null, "Full equations");
+  const list = networkElement(full, "div", "equation-list");
+  full.addEventListener("toggle", () => {
+    if (full.open) {
+      dialog.scrollTop = footer.offsetTop - dialog.querySelector(".network-header").offsetHeight;
+    } else {
+      dialog.scrollTop = 0;
+    }
+  });
+  nodes.slice(1).flat().forEach(node => {
+    networkElement(list, "p", "network-equation", equationFor(node, false));
+  });
+  const decisionRule = "Flap when y > 0. Otherwise coast.";
+  networkElement(list, "p", "flap-rule", decisionRule);
+  networkElement(list, "h3", null, "Input definitions");
+  for (const node of nodes[0]) {
+    const definition = networkElement(list, "p", "input-definition");
+    networkElement(definition, "strong", null, node.name + " · " + equationFor(node, false));
+    networkElement(definition, "span", null, node.input[2]);
+  }
+
+  function select(selected) {
+    for (const layer of nodes) {
+      for (const node of layer) {
+        node.button.setAttribute("aria-pressed", String(node === selected));
+        if (largeNodes) node.button.querySelector(".node-disc").setAttribute("r", radius + (node === selected ? 3 : 0));
+      }
+    }
+    highlights.replaceChildren();
+    const labels = document.createDocumentFragment();
+    const connections = [];
+    for (const edge of edges) {
+      const {source, target, weight, points, wire} = edge;
+      const active = source === selected || target === selected;
+      wire.style.display = active ? "none" : "";
+      if (!active) continue;
+      const tone = weight < 0 ? "negative" : weight > 0 ? "positive" : "zero";
+      diagramElement(highlights, "line", {...points, class: "wire-" + tone});
+      // Keep the labels evenly separated along the fan of selected connections.
+      const fraction = largeNodes && target === selected && !target.output ? 0.45 : 0.5;
+      const x = source.x + (target.x - source.x) * fraction;
+      const y = source.y + (target.y - source.y) * fraction;
+      const value = signedNumber(weight);
+      const label = diagramElement(labels, "g", {
+        class: "connection-weight weight-" + tone, transform: `translate(${x} ${y})`,
+        "font-size": largeNodes ? 30 : 26
+      });
+      const description = source.name + " → " + target.name + "  " + weight;
+      connections.push(description);
+      diagramElement(label, "title", {}, description);
+      const labelWidth = Math.max(44, largeNodes ? value.length * 18 + 26 : value.length * 16 + 20);
+      diagramElement(label, "rect", {x: -labelWidth / 2, y: -20, width: labelWidth, height: 40, rx: 8});
+      diagramElement(label, "text", {y: 10}, value);
+    }
+    // Paint all labels above every highlighted line.
+    highlights.append(labels);
+    const equation = equationFor(selected, true);
+    selectedEquation.replaceChildren();
+    const parts = equation.split(/(Height|Velocity|Distance|Gap offset|Gap change|[hx][₀-₉,]+|^y)/);
+    parts.forEach((part, i) => {
+      if (i % 2) networkElement(selectedEquation, "var", null, part);
+      else selectedEquation.append(part);
     });
-  }));
-  nodes.forEach((column, col) => column.forEach(({x, y}, row) => {
-    const output = col === layers.length;
-    const circle = element("circle", { cx: x, cy: y, r: 6, stroke: "#291d27",
-      "stroke-width": 2, fill: output ? "#ffad50" : "#fffaf1" }, svg);
-    if (col) element("title", {}, circle).textContent = "Bias " + layers[col-1][row][0].toFixed(4);
-    if (!col || output) element("text", { x: x + (output ? 12 : -12), y: y + 4,
-      "text-anchor": output ? "start" : "end", "font-size": 12, fill: "#291d27" }, svg)
-      .textContent = output ? "Flap" : labels[inputs[row]] ?? inputs[row];
-  }));
-  const legend = document.createElement("small");
-  legend.textContent = "Orange + · Purple − · Thicker lines mean stronger weights";
-  body.replaceChildren(`Generation ${card.generation} · Candidate ${card.candidate}`, svg, legend);
+    selectedEquation.classList.toggle("long-formula", equation.length > 64);
+    selectedEquation.title = equationFor(selected, false);
+    if (selected.input) {
+      networkElement(selectedEquation, "small", null, selected.input[2] + " Inputs have no bias.");
+    } else if (selected.output) {
+      networkElement(selectedEquation, "small", null, decisionRule);
+    }
+    selectedEquation.setAttribute("aria-label", [equationFor(selected, false), ...connections].join(". "));
+  }
+  select(nodes.flat()[activeIndex] ?? nodes[1][Math.floor(shape[1] / 2)]);
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(() => {
+      if (!svg.isConnected || !dialog.open) {
+        observer.disconnect();
+        return;
+      }
+      if ((dialog.clientWidth < 750) !== compact) {
+        observer.disconnect();
+        const selected = nodes.flat().findIndex(node => node.button.getAttribute("aria-pressed") === "true");
+        drawNetwork(body, { inputs, layers }, selected);
+      }
+    });
+    observer.observe(dialog);
+    dialog.addEventListener("close", () => observer.disconnect(), {once: true});
+  }
+  viewport.scrollTop = Math.max(0, (viewport.scrollHeight - viewport.clientHeight) / 2);
+  viewport.scrollLeft = Math.max(0, (viewport.scrollWidth - viewport.clientWidth) / 2);
 }

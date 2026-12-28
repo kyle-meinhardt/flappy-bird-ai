@@ -2,38 +2,64 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tiny Flight Lab</title>
+<meta name="theme-color" content="#29cfe9">
+<title>Flight Lab</title>
+<link rel="icon" href="assets/chick.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="assets/flight-block.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="assets/nunito-sans.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="lab.css">
 <header id="lab-head">
-  <strong><img src="./assets/swift.png" width="32" height="21" alt=""> Flight Lab</strong>
+  <strong><img src="./assets/chick.svg" width="32" height="21" alt="">Flight Lab</strong>
   <nav aria-label="Flight Lab">
-    <a href="#overview">Overview</a><a href="#simulator">Simulator</a>
-    <a href="https://github.com/kyle-meinhardt/flappy-bird-ai">Source</a>
+    <a href="#play">Play</a><a href="#experiments">Experiments</a>
   </nav>
+  <a href="https://github.com/kyle-meinhardt/flappy-bird-ai">Source ↗</a>
 </header>
 <section id="lab" aria-label="Experiment results"></section>
 <main hidden>
-  <div id="pilot-tabs" class="pilot-tabs" role="tablist" aria-orientation="vertical" aria-label="Player, experiments, and training">
-    <h2 role="presentation">Experiments</h2>
-    <div id="pilot-tab-strip" class="pilot-tab-strip" role="presentation">
-      <button id="player-tab" type="button" role="tab" aria-selected="true" aria-controls="player-panel">Player</button>
-    </div>
-    <button id="train-tab" type="button" role="tab" aria-selected="false" aria-controls="training-form" tabindex="-1">+ New experiment</button>
-  </div>
   <section class="game" aria-label="Game">
-    <div class="playfield">
-      <canvas id="flight" width="288" height="464" tabindex="0"
-        aria-label="Flight game. Press Space or tap to flap."></canvas>
-      <output id="progress" aria-label="Levels cleared">0</output>
-      <output id="flock-count" hidden></output>
+    <div id="pilot-tabs" hidden>
+      <button id="player-tab" type="button" role="tab" aria-selected="true" aria-controls="player-panel" hidden>Play</button>
+      <details id="experiment-menu">
+        <summary><span id="experiment-name">Experiments</span></summary>
+        <div class="menu-body">
+          <div id="pilot-tab-strip" role="tablist" aria-orientation="vertical" aria-label="Experiments"></div>
+        </div>
+      </details>
+      <button id="train-tab" type="button" role="tab" aria-selected="false" aria-controls="training-form" aria-label="New experiment" title="New experiment">+ New<span> experiment</span></button>
     </div>
+    <div class="bezel">
+      <div class="playfield">
+        <canvas id="flight" width="288" height="464" tabindex="0"
+          aria-label="Flight game. Press Space or tap to flap."></canvas>
+        <output id="progress" class="flight-score" aria-label="Levels cleared">0</output>
+        <output id="flock-count" hidden></output>
+      </div>
+    </div>
+    <section id="batch-controls" aria-label="Live preview controls" hidden>
+      <span>Live preview</span>
+      <div class="select-control">
+        <select class="preview-speed" aria-label="Preview speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="5">5×</option>
+          <option value="20">20×</option>
+          <option value="50">50×</option>
+          <option value="100">100×</option>
+        </select>
+      </div>
+      <button class="preview-pause" type="button" disabled>Pause</button>
+    </section>
+    <section id="replay-bar" hidden aria-label="Run replay">
+      <div id="replay-caption" role="status"></div>
+      <button id="replay-toggle" aria-label="Play replay">▶</button>
+      <input type="range" id="replay-time" min="0" max="1" value="0" aria-label="Replay position">
+      <select id="replay-rate" aria-label="Replay speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="20">20×</option><option value="50">50×</option><option value="100">100×</option></select>
+    </section>
   </section>
   <aside class="players" aria-label="Information and controls">
-    <details class="experiment-overview player-card" data-engine="human">
-      <summary>Play as a human</summary>
-      <p>Choose a course seed and press Play. Press Space or tap the game to flap. Each seed recreates the same course. A run ends at a collision or after 1,000 gates.</p>
-    </details>
     <details class="experiment-overview player-card" data-engine="hand_rule.py" hidden>
       <summary>Description</summary>
       <p>The bird flaps when it falls more than 20% of the gap’s half-height below the center. This fixed rule is our starting point for comparing trained controllers.</p>
@@ -50,10 +76,10 @@
     </details>
     <section id="player-panel" class="player-card" role="tabpanel" aria-labelledby="player-tab">
       <div class="player-details">
-        <p id="run-status" role="status">Ready</p>
+        <div class="play-kicker">Single player</div><h1>Free flight</h1><p id="run-status" role="status">Clear 1,000 gates in one flight.</p>
         <dl>
           <div><dt id="run-score-label">Run score</dt><dd id="run-score">0</dd></div>
-          <div><dt>High score</dt><dd id="high-score">0</dd></div>
+          <div class="best"><dt>High score</dt><dd id="high-score">0</dd></div>
         </dl>
         <div class="game-controls">
           <label class="seed-field">
@@ -61,9 +87,19 @@
             <input id="seed" type="text" inputmode="numeric" maxlength="10" autocomplete="off"
               spellcheck="false" required>
           </label>
-          <button id="play" type="button">Play</button>
+          <button id="shuffle" type="button" aria-label="Random course seed" title="Random course seed">
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="29" height="29" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+              <g fill="currentColor"><circle cx="10" cy="10" r="3"/><circle cx="22" cy="10" r="3"/>
+                <circle cx="10" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g>
+            </svg>
+          </button>
+          <div class="flight-actions">
+            <button id="play" type="button">Start flight</button>
+            <button id="pause" hidden>Pause</button>
+          </div>
         </div>
-        <button id="pause" hidden>Pause</button>
+        <p class="play-hint"><kbd>Space</kbd> or tap to flap</p>
       </div>
     </section>
     <div id="engine-workspace">
@@ -75,11 +111,13 @@
         </label>
         <fieldset>
           <legend>Inputs</legend>
-          <label><input type="checkbox" name="feature" value="positionY" checked> Bird height</label>
-          <label><input type="checkbox" name="feature" value="velocityY" checked> Vertical speed</label>
-          <label><input type="checkbox" name="feature" value="gateDistance" checked> Distance to the current gate</label>
-          <label><input type="checkbox" name="feature" value="gapOffset" checked> Offset from the current gap center</label>
-          <label><input type="checkbox" name="feature" value="nextGapDelta"> Height difference to the following gap</label>
+          <div class="features">
+            <label><input type="checkbox" name="feature" value="positionY" checked> Bird height</label>
+            <label><input type="checkbox" name="feature" value="velocityY" checked> Vertical speed</label>
+            <label><input type="checkbox" name="feature" value="gateDistance" checked> Distance to the current gate</label>
+            <label><input type="checkbox" name="feature" value="gapOffset" checked> Offset from the current gap center</label>
+            <label><input type="checkbox" name="feature" value="nextGapDelta"> Height difference to the following gap</label>
+          </div>
         </fieldset>
         <div class="training-settings">
           <label>Hidden layers
@@ -116,60 +154,85 @@
     <p id="engine-list-status" class="player-status" role="status" hidden></p>
   </aside>
 </main>
-<template id="preview-controls">
-  <div class="select-control">
-    <select class="preview-speed" aria-label="Preview speed">
-      <option value="0.5">0.5×</option>
-      <option value="1" selected>1×</option>
-      <option value="2">2×</option>
-      <option value="5">5×</option>
-      <option value="20">20×</option>
-      <option value="50">50×</option>
-      <option value="100">100×</option>
-    </select>
-  </div>
-  <button class="preview-pause" type="button" disabled>Pause</button>
-</template>
 <template id="engine-card">
   <section class="model-panels" role="tabpanel" hidden>
     <div class="player-card model-controls">
-      <header class="model-heading">
-        <div><h1></h1><span class="checkpoint"></span></div>
-      </header>
     <div class="player-details">
-      <div class="engine-tabs" role="tablist" aria-label="Experiment mode" hidden>
-        <button type="button" role="tab" aria-selected="false" tabindex="-1">Train</button>
-        <button type="button" role="tab" aria-selected="true">Test</button>
-        <button type="button" role="tab" aria-selected="false" tabindex="-1">Results</button>
-      </div>
-      <div class="model-results" hidden></div>
-      <div class="engine-testing">
-        <div class="engine-selection" hidden>
-          <div class="select-control">
-            <select class="engine-generation" aria-label="Generation"></select>
-            <span class="selection-preview" aria-hidden="true"></span>
-          </div>
-          <div class="select-control">
-            <select class="engine-candidate" aria-label="Candidate"></select>
-            <span class="selection-preview" aria-hidden="true"></span>
-          </div>
+      <div class="mode-bar">
+        <div class="engine-tabs" role="tablist" aria-label="Experiment mode" hidden>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-mode="description">Description</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-mode="train">Train</button>
+          <button type="button" role="tab" aria-selected="true" data-mode="test">Test</button>
         </div>
-        <form class="test-settings">
-          <div class="engine-actions">
-            <button class="engine-test-button test-engine" type="submit">Run 100 tests</button>
+      </div>
+      <section class="model-description" hidden>
+        <h2></h2>
+        <div class="model-story"></div>
+        <label class="experiment-notes">Experiment notes
+          <textarea rows="3" placeholder="What did you learn?"></textarea>
+        </label>
+        <small class="note-state" role="status"></small>
+        <div class="experiment-name-settings"></div>
+      </section>
+      <div class="model-results" hidden>
+        <div class="engine-testing">
+          <div class="record-info" hidden></div>
+          <div class="engine-selection" hidden>
+            <label>Generation
+              <span class="select-control">
+                <select class="engine-generation" aria-label="Generation"></select>
+                <span class="selection-preview" aria-hidden="true"></span>
+              </span>
+            </label>
+            <label>Candidate
+              <span class="select-control">
+                <select class="engine-candidate" aria-label="Candidate"></select>
+                <span class="selection-preview" aria-hidden="true"></span>
+              </span>
+            </label>
           </div>
-        </form>
-        <p class="player-status experiment-status" role="status">Loading experiment…</p>
+          <form class="test-settings">
+            <button class="engine-test-button test-engine" type="submit">Run 100 tests</button>
+          </form>
+          <p class="player-status experiment-status" role="status">Loading experiment…</p>
+        </div>
+        <div class="report-host"></div>
+        <div class="test-footer">
+          <button class="model-network" type="button" aria-haspopup="dialog">Neural network</button>
+        </div>
+        <dialog class="network-viewer player-card" aria-label="Neural network">
+          <header class="network-header">
+            <div><h2>Neural network</h2><span class="network-shape"></span></div>
+            <form method="dialog">
+              <button type="submit" aria-label="Close neural network">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M20 4L4 20" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </form>
+          </header>
+          <div class="network-body"></div>
+        </dialog>
       </div>
       <form class="continue-training" hidden>
         <h2>Continue training</h2>
-        <p class="training-note trained-result" hidden></p>
-        <p class="training-note continuation-source"></p>
-        <p class="training-note">Keeps the same architecture and training courses. Saves the result as a new experiment.</p>
-        <div class="training-settings">
-          <label>Additional generations
+        <div class="trained-result" hidden>
+          <strong>Best checkpoint</strong>
+          <dl>
+            <div><dt>Generation</dt><dd class="best-generation"></dd></div>
+            <div><dt>Average gates</dt><dd class="best-average"></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3 class="continuation-source"></h3>
+          <p class="training-note">Training keeps the same network and courses. Results save as a new experiment.</p>
+        </div>
+        <div class="additional">
+          <label>Additional generations</label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Decrease generations">−</button>
             <input name="generations" type="number" min="1" max="200" value="10" required>
-          </label>
+            <button type="button" data-step="1" aria-label="Increase generations">+</button>
+          </div>
+          <output class="generation-range"></output>
         </div>
         <div class="training-actions">
           <button type="submit">Continue training</button>
@@ -180,13 +243,6 @@
         <p class="training-status player-status" role="status"></p>
       </form>
     </div>
-    <details class="model-advanced">
-      <summary>Advanced details</summary>
-      <details class="model-network">
-      <summary>Neural network</summary>
-        <div class="network-body"></div>
-      </details>
-    </details>
     </div>
   </section>
 </template>

@@ -1,426 +1,449 @@
+/* Shared Flight Lab palette, typography and controls */
+@font-face {
+  font-family: "Flight Block";
+  src: url("assets/flight-block.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("assets/nunito-sans.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
-  font: 16px/1.4 system-ui, sans-serif;
-  color: #291e2b;
-  background: #faf8f5;
-}
-
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-body {
-  margin: 0;
-  min-height: 100svh;
-  padding: 20px 12px;
-}
-
-main {
-  --game-width: min(336px, calc((100svh - 108px) * 0.62));
-  --navigation-width: 210px;
-  --column-gap: 18px;
-  display: grid;
-  grid-template-columns: var(--navigation-width) var(--game-width) minmax(0, 1fr);
-  align-items: start;
-  gap: 18px var(--column-gap);
-  width: 100%;
-  margin-inline: auto;
-}
-
-.pilot-tabs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-
-.pilot-tab-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-
-.pilot-tabs button {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  padding: 6px 12px;
-  overflow-wrap: anywhere;
-  background: #fffaf1;
-}
-
-.pilot-tabs button:hover { background: #f7ecd9; }
-.pilot-tabs button[aria-selected="true"] { background: #f1c27c; }
-.pilot-tabs button:active { transform: none; }
-.pilot-tabs button:focus-visible { outline-offset: -3px; }
-
-.game {
-  width: min(100%, var(--game-width));
-  justify-self: center;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-.game-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(86px, 32%);
-  gap: 10px;
-  width: 100%;
-  margin-top: 10px;
-}
-
-.engine-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.preview-pause {
-  width: 62px;
-  min-height: 44px;
-  padding: 4px 6px;
-  font: 750 13px/1.2 ui-monospace, monospace;
-}
-
-.select-control { position: relative; }
-
-.select-control select {
-  display: block;
-  appearance: none;
-  width: 100%;
-  min-width: 0;
-  padding: 4px 22px 4px 6px;
-  border: 2px solid #291d27;
-  border-radius: 3px;
-  background: #fffaf1;
-  box-shadow: 0 2px #291d27;
-  color: inherit;
-  font: 750 13px/1.2 ui-monospace, monospace;
-  text-overflow: ellipsis;
-}
-
-.select-control .preview-speed {
-  width: 64px;
-  height: 100%;
-  min-height: 44px;
-}
-
-.select-control::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  width: 6px;
-  height: 6px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none;
-}
-
-#flock-count {
-  position: absolute;
-  bottom: 5%;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #291d27;
-  font: 800 14px ui-monospace, monospace;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.seed-field {
-  display: grid;
-  align-content: center;
-  min-width: 0;
-  min-height: 48px;
-  padding: 4px 8px;
-  border: 2px solid #291d27;
-  border-radius: 3px;
-  background: #fffaf1;
-  box-shadow: 0 2px #291d27;
-  cursor: text;
-}
-
-.seed-field span {
-  color: #715344;
-  font-size: 11px;
-}
-
-#seed {
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: 750 16px/1.25 ui-monospace, monospace;
+  --ink: #380d32;
+  --muted: #694966;
+  --paper: #fff8e8;
+  --rule: #d6b79f;
+  --accent: #5522d9;
+  --yellow: #ffe21b;
+  --ui: "Nunito Sans", system-ui, sans-serif;
+  --display: "Flight Block", var(--ui);
+  --pad: clamp(16px, min(3.1dvh, 2.3vw), 38px);
+  --gap: clamp(10px, min(1.65dvh, 1.3vw), 20px);
+  --control: clamp(36px, 4.8dvh, 56px);
+  --label: clamp(14px, min(2.16dvh, 1.56vw), 25px);
+  --line: clamp(2px, .38dvh, 4px);
+  --ground: clamp(20px, 4dvh, 50px);
+  --board: min(82dvh, 1000px);
+  accent-color: var(--accent);
+  color: var(--ink);
+  background-color: #2acfe8;
+  font: 700 16px/1.35 var(--ui);
   font-variant-numeric: tabular-nums;
 }
 
-.seed-field:focus-within { outline: 2px solid #6758a0; outline-offset: 3px; }
-#seed:focus-visible { outline: none; }
-.seed-field:has(#seed:disabled) { background: #f5e6d0; cursor: default; }
-#seed:disabled { opacity: 1; }
-#play { min-width: 0; padding-inline: 8px; }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, p, h1, h2, h3, dl, dd, fieldset { margin: 0 }
+body {
+  --content-width: min(100%, 1660px, max(930px, 158dvh));
+  --replay: clamp(58px, 7.6dvh, 90px);
+  --rim: clamp(3px, .52dvh, 6px);
+  --sidebar: calc((var(--board) - 2 * var(--pad) - var(--control) - var(--replay) - 2 * var(--gap)) * 288 / 464 + 2 * var(--pad) + var(--rim));
+  --sim-column: clamp(260px, var(--sidebar), 35%);
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  padding: max(8px, 1.2dvh) 4vw calc(var(--ground) + 2.2dvh);
+  overflow: hidden;
+  background:
+    url("assets/grass.svg") center bottom calc(-.8 * var(--ground)) / auto calc(1.8 * var(--ground)) repeat-x,
+    url("assets/pines.svg") left bottom var(--ground) / auto 16dvh repeat-x,
+    url("assets/peaks.svg") center bottom var(--ground) / auto 30dvh repeat-x,
+    url("assets/cloud.svg") left 1vw top 8dvh / 6vw auto no-repeat,
+    url("assets/cloud.svg") right 1vw top 8dvh / 6vw auto no-repeat,
+    linear-gradient(#2acfe8, #45d9ec);
+}
+h1, h2 { font: 400 1.8em/1.18 var(--display); overflow-wrap: anywhere }
+h3 { font-size: 1.35em; line-height: 1.25; font-weight: 890 }
+a { color: var(--accent); text-underline-offset: .16em }
+a:hover { text-decoration-thickness: 2px }
+small, .player-status, .training-note { font-size: .88em; color: var(--muted) }
+.player-status { overflow-wrap: anywhere }
+.player-status:empty, .note-state:empty, #lab p:empty { display: none }
 
-.playfield {
-  position: relative;
-  width: 100%;
-  border: 3px solid #291d27;
-  border-radius: 2px;
-  background: #25234f;
+/* Nine-slice frames leave the stepped corners clear against the landscape. */
+.players, .game:has(#pilot-tabs:not([hidden])), body > #lab:not(:empty), dialog, .menu-body {
+  background: transparent;
+  border: var(--pad) solid transparent;
+  border-image: url("assets/panel.svg") 20 fill;
+  color: inherit;
+}
+button, select, input, textarea, summary, kbd {
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  font-weight: 790;
+}
+button, select, input:not([type="range"], [type="checkbox"]), textarea,
+#experiment-menu summary, kbd {
+  border: var(--line) solid var(--ink);
+  border-radius: .38em;
+  padding: .2em .58em;
+  background: #fff;
+  min-height: var(--control);
+}
+button, summary, select, input:is([type="range"],[type="checkbox"]) { cursor: pointer }
+button, #experiment-menu summary { line-height: 1.15; background-color: #fffcf5 }
+button, kbd { box-shadow: inset 0 -3px #ebdac7 }
+button:not(:disabled):hover, #experiment-menu summary:hover { background-color: #fff0b7 }
+button:not(:disabled):active { transform: translateY(2px); box-shadow: none }
+:disabled { opacity: .62; cursor: default }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+input::placeholder, textarea::placeholder { color: #776277; opacity: 1 }
+input:not([type="checkbox"]), select, textarea { width: 100% }
+input[type="range"] { padding: 0; margin: 0 }
+select {
+  appearance: none;
+  text-overflow: ellipsis;
+  background: #fffcf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23380d32' stroke-width='2.6' fill='none'/%3E%3C/svg%3E") no-repeat right .5em center / .85em auto;
+  padding-right: 1.6em;
+}
+select option { color: var(--ink) }
+.select-control { display: block; position: relative; min-width: 0 }
+.select-control:has(.selection-preview) select { color: transparent }
+.selection-preview {
+  position: absolute;
+  inset: 0 1.7em 0 .7em;
+  line-height: var(--control);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  pointer-events: none;
+  font-weight: 790;
+}
+select:disabled + .selection-preview { opacity: .65 }
+
+#play, .training-actions button[type="submit"], .test-engine, .rename-experiment button, #test, #continue {
+  border: .44em solid transparent;
+  border-image: url("assets/action.svg") 10 fill;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 870;
+  padding: 0 .45em .12em;
+  line-height: 1.1;
+}
+#play::before, .training-actions button[type="submit"]::before, .test-engine::before {
+  content: "";
+  display: inline-block;
+  width: .68em;
+  height: .75em;
+  vertical-align: -.02em;
+  margin-right: .43em;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+  background: currentColor;
+}
+:is(#play, .training-actions button[type="submit"], .test-engine, .rename-experiment button, #test, #continue):hover:not(:disabled) {
+  filter: brightness(1.06) saturate(1.25);
+}
+:is(#play, .training-actions button[type="submit"], .test-engine, .rename-experiment button, #test, #continue):active:not(:disabled) {
+  filter: brightness(.94);
 }
 
+#lab-head {
+  width: var(--content-width);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, var(--sim-column)) minmax(0, 1fr) auto;
+  column-gap: var(--gap);
+  margin: 0 auto clamp(12px, 2.55dvh, 32px);
+  font-size: clamp(18px, min(2vw, 3dvh), 36px);
+  line-height: 1;
+}
+#lab-head strong, .flight-score, .result-score strong {
+  --edge: .19em;
+  font: 400 2em/1 var(--display);
+  color: white;
+  -webkit-text-stroke: var(--edge) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 .085em var(--ink);
+  white-space: nowrap;
+}
+#lab-head strong { display: flex; align-items: center; gap: .3em; font-size: 1.87em }
+#lab-head img { width: 1.39em; height: 1.26em; image-rendering: pixelated }
+#lab-head a {
+  color: var(--ink);
+  font-weight: 870;
+  text-decoration: none;
+}
+#lab-head > a { grid-column: 3; justify-self: end; white-space: nowrap }
+#lab-head > a:hover { text-decoration: underline }
+#lab-head nav { grid-column: 2; display: flex; gap: var(--gap) }
+#lab-head nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48em;
+  border: .65em solid transparent;
+  border-image: url("assets/tab.svg") 11 fill;
+  padding: 0 .56em .14em;
+  min-height: 2.55em;
+}
+#lab-head nav a[aria-current] { z-index: 1; border-image-source: url("assets/tab-active.svg") }
+#lab-head nav a:hover { filter: brightness(1.06) }
+#lab-head nav a::before { content: ""; width: 1.3em; height: 1.1em; background: center / contain no-repeat }
+#lab-head a[href="#play"]::before { background-image: url("assets/gamepad.svg") }
+#lab-head a[href="#experiments"]::before { background-image: url("assets/flask.svg") }
+
+/* Only the panel contents scroll. The simulation always fits without stretching. */
+main, body > #lab {
+  grid-row: 2;
+  width: var(--content-width);
+  height: 100%;
+  margin: auto;
+  min-height: 0;
+  max-height: var(--board);
+}
+main {
+  --toolbar: var(--control);
+  display: grid;
+  grid-template-columns: minmax(0, var(--sim-column)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--gap);
+}
+.game, .players {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+.players, body > #lab {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #be987d transparent;
+  font-size: var(--label);
+}
+.game {
+  /* The experiment picker can extend over the adjacent results panel. */
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+}
+.game:has(#pilot-tabs:not([hidden])) {
+  grid-template-rows: var(--toolbar) minmax(0,1fr) var(--replay);
+  row-gap: var(--gap);
+}
+.bezel {
+  --cut: calc(var(--rim) * 1.5);
+  --steps: polygon(0 calc(2 * var(--cut)), var(--cut) calc(2 * var(--cut)), var(--cut) var(--cut), calc(2 * var(--cut)) var(--cut), calc(2 * var(--cut)) 0,
+    calc(100% - 2 * var(--cut)) 0, calc(100% - 2 * var(--cut)) var(--cut), calc(100% - var(--cut)) var(--cut), calc(100% - var(--cut)) calc(2 * var(--cut)), 100% calc(2 * var(--cut)),
+    100% calc(100% - 2 * var(--cut)), calc(100% - var(--cut)) calc(100% - 2 * var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)), calc(100% - 2 * var(--cut)) calc(100% - var(--cut)), calc(100% - 2 * var(--cut)) 100%,
+    calc(2 * var(--cut)) 100%, calc(2 * var(--cut)) calc(100% - var(--cut)), var(--cut) calc(100% - var(--cut)), var(--cut) calc(100% - 2 * var(--cut)), 0 calc(100% - 2 * var(--cut)));
+  width: min(100%, calc((100cqh - 2 * var(--rim)) * 288 / 464 + 2 * var(--rim)));
+  padding: var(--rim);
+  background: var(--ink);
+  clip-path: var(--steps);
+}
+#pilot-tabs:not([hidden]) ~ .bezel {
+  width: min(100%, calc((100cqh - var(--toolbar) - var(--replay) - 2 * var(--gap) - 2 * var(--rim)) * 288 / 464 + 2 * var(--rim)));
+}
+.playfield { position: relative; container-type: inline-size; clip-path: var(--steps) }
+.bezel:has(:focus-visible) { background: var(--accent) }
 canvas {
   display: block;
   width: 100%;
   height: auto;
   image-rendering: pixelated;
   touch-action: manipulation;
-  cursor: pointer;
 }
-
-canvas[tabindex="-1"] { cursor: default; }
-
-#progress {
+canvas[tabindex="0"] { cursor: pointer }
+#playback { position: absolute; inset: 0 }
+.flight-score, #flock-count {
   position: absolute;
-  top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  color: #fff1cc;
-  font: 900 clamp(23px, 5svh, 34px)/1 ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 2px 2px #201739, -1px -1px #201739;
   pointer-events: none;
+  z-index: 1;
+}
+.flight-score { top: 2%; font-size: 11cqi; --edge: .18em }
+#flock-count {
+  bottom: 3%;
+  white-space: nowrap;
+  padding: .12em .5em;
+  border-radius: .4em;
+  font-size: clamp(11px, 5cqi, 22px);
+  background: var(--paper);
+  border: 2px solid;
 }
 
-button {
-  min-width: 108px;
-  min-height: 44px;
-  padding: 5px 24px;
-  border: 2px solid #291d27;
-  border-radius: 3px;
-  background: #f1c27c;
-  box-shadow: 0 2px #291d27;
-  color: inherit;
-  font: 750 15px/1.2 ui-monospace, monospace;
-  cursor: pointer;
+/* Free flight */
+#player-panel {
+  --space: clamp(12px, 3cqh, 32px);
+  font-size: clamp(16px, min(4.4cqh, 5cqi), 38px);
+  line-height: 1.22;
+  font-weight: 820;
+  padding: 0 3%;
 }
-
-button:hover { background: #f8d693; }
-button:active { transform: translateY(2px); box-shadow: none; }
-:focus-visible { outline: 2px solid #6758a0; outline-offset: 3px; }
-
-:is(.experiment-overview, .model-panels > details) > summary {
+#player-panel .player-details {
+  min-height: 100cqh;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 14px;
-  list-style: none;
-  cursor: pointer;
-  font: 750 15px/1.25 ui-monospace, monospace;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: var(--space);
+  text-align: center;
 }
-
-:is(.experiment-overview, .model-panels > details) > summary::-webkit-details-marker { display: none; }
-
-:is(.experiment-overview, .model-panels > details) > summary::after {
+#player-panel h1 { font-size: 2.5em; line-height: 1.05 }
+#player-panel dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: left;
+  border-block: var(--line) solid var(--rule);
+  padding: var(--space) 0;
+  font-size: .92em;
+}
+#player-panel dl > div { padding-inline: .55em }
+#player-panel dl .best { border-left: var(--line) solid var(--rule); padding-left: 3.2em; position: relative }
+#player-panel :is(#seed, #shuffle, #pause, kbd) { border-width: clamp(2px, .16em, 6px) }
+.best::before, .trained-result strong::before, .result-score > div > span::before {
   content: "";
-  flex: 0 0 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
+  display: inline-block;
+  width: 1.8em;
+  height: 1.7em;
+  background: center / contain no-repeat url("assets/trophy.svg");
 }
-
-:is(.experiment-overview, .model-panels > details)[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-
-.experiment-overview p {
-  margin: 0;
-  padding: 0 14px;
-  color: #715344;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.experiment-overview p + p { margin-top: 8px; }
-.experiment-overview p:last-child { padding-bottom: 14px; }
-
-.players, .engine-list, .model-panels {
+.best::before { position: absolute; left: .85em; top: .08em }
+dd { font-size: 1.7em; font-weight: 870; line-height: 1.12; margin-top: .06em }
+.game-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 2.7em;
+  gap: var(--space);
+  align-items: end;
+  text-align: left;
 }
-.engine-list:empty { display: none; }
+.seed-field { display: grid; gap: .3em; font-size: .95em }
+#seed { padding-block: .13em; font-size: 1.28em; height: 1.86em; font-weight: 890 }
+#seed:disabled { background-color: #f6ebdd; opacity: 1 }
+#shuffle { display: grid; place-items: center; height: 2.26em; padding: 0 }
+#shuffle svg { width: 1.22em; height: 1.22em }
+.flight-actions { grid-column: 1 / -1; display: flex; gap: var(--gap) }
+#play { flex: 1; font-size: 1.46em; min-height: 2.15em; border-width: .31em }
+#pause { padding-inline: .72em }
+.play-hint { display: flex; align-items: center; justify-content: center; gap: .8em; font-size: .94em }
+kbd { display: inline-block; padding: .26em .6em; box-shadow: 0 .1em var(--ink), inset 0 -.1em #e1cbb3 }
 
-.player-card {
-  border: 2px solid #291d27;
-  border-radius: 3px;
-  background: #fffaf1;
-  box-shadow: 0 2px #291d27;
-}
-
-#run-status, .player-status { color: #715344; font-size: 13px; }
-
-.player-details {
-  padding: 11px 14px 14px;
-}
-
-#engine-workspace h2 { margin: 0 0 10px; font: 750 16px/1.3 ui-monospace, monospace; }
-#training-form fieldset { min-width: 0; border: 1px solid #dfcdb7; margin: 0 0 12px; padding: 6px 10px 9px; }
-#training-form legend { font-weight: 700; font-size: 14px; }
-#training-form fieldset label {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 13px;
-}
-#training-form input[type="checkbox"] { accent-color: #70578c; }
-.training-settings, #training-layers {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-#training-layers { grid-column: 1 / -1; }
-.training-settings label { display: grid; gap: 3px; font-size: 13px; }
-.training-settings input, .training-settings select {
-  width: 100%;
-  min-height: 36px;
-  padding: 5px;
-  font: inherit;
-  color: inherit;
-  border: 2px solid #291d27;
-  border-radius: 3px;
-  background: #fffaf1;
-}
-.training-note { color: #715344; font-size: 13px; }
-.training-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.training-progress { width: 100%; margin-top: 12px; accent-color: #70578c; }
-.training-status:not(:empty) { margin: 9px 0 0; }
-.continue-training .training-note { margin: 0 0 8px; }
-.continue-training .training-actions { margin-top: 10px; }
-.model-controls > .player-details { padding-top: 0; }
-.network-body { padding: 0 14px 14px; font-size: 13px; color: #715344; }
-.network-body svg { display: block; width: min(100%, 560px); margin: 6px auto; }
-.network-body small { font-size: 12px; }
-
-#run-status, .player-status { margin: 0 0 9px; overflow-wrap: anywhere; }
-.player-details dl { margin: 0; }
-.player-details dl > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  padding-block: 5px;
+/* Play uses the simulator column for the full-height game. */
+@media (orientation: landscape) and (min-width: 541px) {
+  main:has(#player-panel:not([hidden])) {
+    --play-column: calc((var(--board) - 2 * var(--rim)) * 288 / 464 + 2 * var(--rim));
+    grid-template-columns: minmax(0, min(var(--play-column), 42%)) minmax(0, 1fr);
+  }
+  .game:has(#pilot-tabs[hidden]) > .bezel { justify-self: start }
 }
 
-.player-details dt { font-size: 14px; }
-.player-details dd {
-  margin: 0;
-  font: 750 17px/1.3 ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
+/* Narrow windows and compact landscape displays */
+@media (max-width: 1050px) {
+  :root { --pad: clamp(14px, 2.15vw, 22px); --gap: 12px; --line: 2px }
+  body { padding-inline: 2.5vw }
+  #lab-head strong { font-size: 1.78em }
+  #player-panel { padding: 0 1% }
 }
-
-.engine-tabs {
-  margin: 0 0 12px;
-  border-bottom: 1px solid #dfcdb7;
+@media (max-height: 650px) {
+  :root { --pad: 14px; --gap: 9px; --control: 34px; --line: 2px; --ground: 12px }
+  #lab-head { font-size: 16px; margin-bottom: 9px }
+  #lab-head strong { font-size: 1.6em }
+  #lab-head nav a { min-height: 36px; padding-inline: .3em }
+  body { padding: 6px 2vw 18px }
+  body { --replay: 50px; --sim-column: max(180px, 31%) }
+  #player-panel { --space: 10px; font-size: clamp(15px, 4.75cqh, 24px) }
+  #player-panel h1 { font-size: 1.95em }
+  .play-kicker { display: none }
 }
-.engine-tabs:not([hidden]) { display: flex; }
-.engine-selection {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+@media (max-height: 460px) {
+  #player-panel h1, .play-hint { display: none }
+  #player-panel dl { padding: .4em 0 }
+  #player-panel dl > div { display: flex; align-items: center; gap: .6em }
+  #player-panel dd { font-size: 1.3em }
+  #player-panel { --space: 6px; padding: 0 4px }
+  .game-controls { column-gap: 10px }
+  #play { font-size: 1.18em }
+  #lab-head strong { font-size: 1.3em }
+  #lab-head nav a { font-size: 14px }
+  #lab-head > a { font-size: 13px }
 }
-.engine-selection select {
-  min-height: 40px;
-  font-family: system-ui, sans-serif;
-  color: transparent;
-}
-.engine-selection select option { color: #291e2b; }
-.engine-selection .selection-preview {
-  position: absolute;
-  inset: 2px 23px 2px 8px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  white-space: nowrap;
-  pointer-events: none;
-  font: 750 13px/1.2 system-ui, sans-serif;
-}
-.engine-selection select:disabled + .selection-preview {
-  opacity: 0.65;
-}
-.engine-tabs button {
-  flex: 1;
-  min-width: 0;
-  min-height: 40px;
-  padding: 4px 6px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  color: #715344;
-  font-size: 14px;
-}
-.engine-tabs button:hover { background: #f7ecd9; }
-.engine-tabs button[aria-selected="true"] {
-  border-bottom-color: #291d27;
-  color: #291d27;
-}
-.engine-tabs button:active { transform: none; }
-.test-settings { margin-bottom: 12px; }
-.engine-test-button { min-width: 0; padding-inline: 6px; overflow-wrap: anywhere; }
-.experiment-status { margin-top: 10px; }
-.experiment-results > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
-.experiment-table-scroll { overflow: auto; max-height: 17rem; margin-top: 8px; }
-.experiment-results table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.experiment-results th, .experiment-results td {
-  padding: 5px;
-  border-bottom: 1px solid #dfcdb7;
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.experiment-results th { position: sticky; top: 0; background: #fffaf1; }
-.experiment-results th:last-child, .experiment-results td:last-child { text-align: left; }
-button:disabled { cursor: default; opacity: 0.65; }
-
-#pause {
-  width: 100%;
-  margin-top: 10px;
-  background: #f5e6d0;
-}
-#pause:hover { background: #faeedb; }
-
-@media (max-width: 960px) {
+@media (orientation: portrait), (max-width: 540px) {
+  :root { --pad: 16px; --gap: 10px; --ground: 15px; --control: 38px; --line: 2px; --label: 16px }
+  body { --content-width: min(100%, 580px); padding: 8px 3vw 22px }
+  #lab-head { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: clamp(4px, 1.4vw, 12px); margin-bottom: 10px; font-size: clamp(10px, 2.75vw, 16px) }
+  #lab-head strong { font-size: 1.5em }
+  #lab-head nav { gap: clamp(4px, 1.4vw, 12px) }
+  #lab-head nav a { min-height: 36px; padding-inline: .12em }
+  #lab-head > a { font-size: inherit }
   main {
-    grid-template-columns: var(--navigation-width) minmax(0, 1fr);
+    max-height: none;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0, clamp(180px, 31dvh, 360px)) minmax(0,1fr);
+    gap: var(--gap);
+    --rim: 4px;
   }
-
-  .pilot-tabs { grid-row: span 2; }
-}
-
-@media (max-width: 650px) {
-  .pilot-tabs { grid-row: auto; }
-  .pilot-tabs, .pilot-tab-strip { gap: 6px; }
-  .pilot-tabs button {
-    padding-inline: 7px;
-    font-size: 13px;
+  .game:has(#pilot-tabs:not([hidden])) {
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    gap: var(--gap);
+    --toolbar: 36px;
   }
-  main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+  #pilot-tabs:not([hidden]) ~ .bezel {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    width: min(100%, calc((100cqh - 2 * var(--rim)) * 288 / 464 + 2 * var(--rim)));
   }
+  #player-panel {
+    --space: clamp(6px, 3cqh, 12px);
+    font-size: clamp(15px, 7.5cqh, 21px);
+    padding: 0 4px;
+  }
+  .play-kicker, #player-panel h1 { display: none }
+  #player-panel dl { padding: .35em 0; grid-template-columns: 1fr 1.25fr; font-size: min(.9em, 4.7cqi) }
+  #player-panel dl > div { display: flex; justify-content: center; gap: .4em; padding-inline: .22em; align-items: center }
+  #player-panel dt { white-space: nowrap }
+  #player-panel dd { font-size: 1.27em }
+  .best::before { position: static; width: 1.3em; height: 1.3em }
+  #player-panel dl .best { padding-left: .45em }
+  .seed-field { gap: 2px }
+  #seed { height: 2em; font-size: 1.12em }
+  .game-controls { column-gap: 10px }
+  #play { font-size: 1.23em; min-height: 40px }
+  .play-hint { font-size: .85em; display: flex }
+  kbd { min-height: 0; padding: .1em .43em }
 }
-
-@media (max-height: 400px) and (orientation: landscape) {
-  main { --game-width: 224px; }
+@media (orientation: portrait) and (min-width: 600px) {
+  :root {
+    --label: clamp(16px, 2.25vw, 22px);
+    --control: clamp(38px, 3.7dvh, 48px);
+    --pad: clamp(16px, 2.8vw, 28px);
+    --gap: clamp(9px, 1dvh, 16px);
+    --ground: 3dvh;
+  }
+  body { padding: 1.2dvh 3vw calc(var(--ground) + 1.5dvh) }
+  body { --content-width: min(100%, 950px) }
+  #lab-head { font-size: clamp(16px, 2.15vw, 23px); margin-bottom: var(--gap) }
+  #lab-head > a { font-size: inherit }
+  #lab-head nav a { flex: auto; padding-inline: .4em }
+  main { grid-template-rows: minmax(0, clamp(220px, 27dvh, 400px)) minmax(0,1fr) }
+  .game:has(#pilot-tabs:not([hidden])) {
+    grid-template-columns: minmax(0, min(42%, 16dvh)) minmax(0, 1fr);
+    column-gap: var(--pad);
+    --toolbar: var(--control);
+  }
+  #player-panel { font-size: clamp(17px, 7cqh, 26px) }
+  #player-panel h1 { display: block; font-size: 1.85em }
+  #player-panel .player-details { gap: 1.6cqh }
 }
-
-@media (max-width: 360px) {
-  .engine-selection select, .engine-selection .selection-preview { font-size: 12px; }
+@media (max-width: 780px) and (max-height: 760px) {
+  .play-hint { display: none }
+}
+@media (max-width: 780px) and (max-height: 550px) {
+  body { padding-block: 5px 9px }
+  #lab-head { margin-bottom: 5px }
+  #lab-head strong { font-size: 1.25em }
+  #lab-head nav a { min-height: 32px }
+}
+@media (max-width: 540px) and (max-height: 540px), (max-height: 310px) {
+  body { min-height: 550px; overflow-y: auto }
 }
