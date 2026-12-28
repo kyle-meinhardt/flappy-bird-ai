@@ -6,6 +6,8 @@ The [public Flight Lab](https://meinhardts.com/projects/flappy-bird-ai/) include
 
 To build the public version, run `node build-public.mjs <empty-output-directory>` with Node.js 22.13+ and Python 3. Serve the output as static files at the project path with a trailing slash. The export includes the saved reports and browser replay data.
 
+Pushes to `main` run the test suite and publish the static build to GitHub Pages. The portfolio's Cloudflare Worker serves that build at the public URL above. Check the [deployment workflow](https://github.com/kyle-meinhardt/flappy-bird-ai/actions/workflows/deploy.yml) for build status or read [deployment.json](https://meinhardts.com/projects/flappy-bird-ai/deployment.json) for the live commit.
+
 ## Flight Lab registry
 
 Start with Node.js 22.13+ (built-in SQLite) and Python 3. The Overview ranks completed, physics-verified batches on the same 100 validation seeds by completions, worst-decile average and mean. The progress chart collapses identical score and tick sequences. Dates fall back to file modification time for undated historical reports.
